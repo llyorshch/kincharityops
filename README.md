@@ -93,6 +93,23 @@ membership number, the fee and the association's bank details. It is sent by the
 
 Every attempt is recorded in `email_log` with its subject; the body is stored only for captured e-mails.
 
+### Auth e-mails (sign-up confirmation, password reset)
+
+These are sent by Supabase Auth, not by the app. Supabase's built-in mailer only delivers to members of
+the project's organisation and at a very low rate, so every hosted instance needs custom SMTP.
+`scripts/configure-auth-smtp.sh` sets it through the Supabase Management API (Resend defaults):
+
+```bash
+SUPABASE_ACCESS_TOKEN=sbp_... SUPABASE_PROJECT_REF=<ref> \
+AUTH_SMTP_PASSWORD=<Resend API key> AUTH_SMTP_SENDER_EMAIL=no-reply@your-domain \
+AUTH_SMTP_SENDER_NAME="Your association" bash scripts/configure-auth-smtp.sh
+```
+
+The demo deploy runs it automatically when the `demo` environment has the `RESEND_API_KEY` secret and
+the `AUTH_SMTP_SENDER_EMAIL` (and optionally `AUTH_SMTP_SENDER_NAME`) variables. In Resend, create the
+domain in the EU region (`eu-west-1`), add its DNS records (DKIM, SPF via the `send` subdomain) and use
+an API key restricted to *Sending access* for that domain.
+
 ## Association details
 
 Administrators edit the association's short name (UI), legal name (formal communications), tax ID,

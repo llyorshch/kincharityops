@@ -52,6 +52,24 @@ jobs:
       - name: Link demo project
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
 
+      - name: Configure Auth e-mail (Resend SMTP)
+        # Sign-up confirmation and password-reset e-mails. Skipped until the RESEND_API_KEY secret exists.
+        if: github.event_name != 'schedule'
+        env:
+          AUTH_SMTP_PASSWORD: ${{ secrets.RESEND_API_KEY }}
+          AUTH_SMTP_SENDER_EMAIL: ${{ vars.AUTH_SMTP_SENDER_EMAIL }}
+          AUTH_SMTP_SENDER_NAME: ${{ vars.AUTH_SMTP_SENDER_NAME }}
+        run: |
+          if [[ -z "$AUTH_SMTP_PASSWORD" ]]; then
+            echo "::notice::RESEND_API_KEY is not set: Auth e-mails use Supabase's built-in service (organisation members only)."
+            exit 0
+          fi
+          if [[ -z "$AUTH_SMTP_SENDER_EMAIL" ]]; then
+            echo "::error::Set the AUTH_SMTP_SENDER_EMAIL variable (an address on the domain verified in Resend)."
+            exit 1
+          fi
+          bash scripts/configure-auth-smtp.sh
+
       - name: Deploy Edge Functions
         if: github.event_name != 'schedule'
         run: |
