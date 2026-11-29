@@ -66,9 +66,10 @@ for f in "${files[@]}"; do
   [[ -f "$f" || "$mode" == "--staged" ]] || continue
   [[ "$f" =~ $self_allow ]] && continue
   [[ "$f" == "package-lock.json" ]] && continue
+  # Skip binary files (NUL bytes in the first 8 KB). `|| true`: head closing the pipe early is expected.
+  nul_bytes="$( (read_file "$f" 2>/dev/null | head -c 8000 | LC_ALL=C tr -dc '\000' | wc -c) || true)"
+  if [[ "${nul_bytes:-0}" -gt 0 ]]; then continue; fi
   content="$(read_file "$f" 2>/dev/null)" || continue
-  # Skip binary files.
-  if printf '%s' "$content" | head -c 8000 | grep -qP '\x00'; then continue; fi
 
   for p in "${patterns[@]}"; do
     if printf '%s' "$content" | grep -qiE -- "$p"; then
