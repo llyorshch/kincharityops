@@ -1,0 +1,132 @@
+// Sends the welcome e-mail (membership number + fee + payment details) to a member.
+//
+// POST { member_id: string, locale?: 'en' | 'es' | 'ca-valencia' } with the caller's JWT.
+// The caller must be an approved user (role general or above). The member is read with the caller's
+// permissions (RLS); the association settings and the e-mail log use the service role.
+//
+// SMTP configuration (secrets): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, SMTP_SECURE.
+// Note: hosted Supabase Edge Functions cannot connect to ports 25/587 — use port 465 (SMTP_SECURE=true).
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import nodemailer from 'npm:nodemailer@6'
+import { LOCALES, renderWelcomeEmail, type Locale } from './templates.ts'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+
+const env = (name: string, fallback?: string) => {
+  const value = Deno.env.get(name) ?? fallback
+  if (value === undefined) throw new Error(`Missing environment variable ${name}`)
+  return value
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
+
+  const authorization = req.headers.get('Authorization')
+  if (!authorization) return json({ error: 'Not authenticated' }, 401)
+
+  let body: { member_id?: string; locale?: string }
+  try {
+    body = await req.json()
+  } catch {
+    return json({ error: 'Invalid JSON body' }, 400)
+  }
+  if (!body.member_id) return json({ error: 'member_id is required' }, 400)
+
+  const supabaseUrl = env('SUPABASE_URL')
+  const userClient = createClient(supabaseUrl, env('SUPABASE_ANON_KEY'), {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false },
+  })
+  const admin = createClient(supabaseUrl, env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } })
+
+  // Verify the JWT signature and expiry locally (no round trip to the Auth server).
+  const token = authorization.replace(/^Bearer\s+/i, '')
+  const { data: claimsData, error: claimsError } = await userClient.auth.getClaims(token)
+  const userId = claimsData?.claims?.sub
+  if (claimsError || !userId) return json({ error: 'Not authenticated' }, 401)
+  const { data: allowed } = await userClient.rpc('has_role', { minimum: 'general' })
+  if (!allowed) return json({ error: 'Forbidden' }, 403)
+
+  // Read the member with the caller's permissions.
+  const { data: member, error: memberError } = await userClient
+    .from('members')
+    .select('id, member_number, first_name, last_name, email')
+    .eq('id', body.member_id)
+    .maybeSingle()
+  if (memberError) return json({ error: memberError.message }, 400)
+  if (!member) return json({ error: 'Member not found' }, 404)
+  if (!member.email) return json({ error: 'The member has no e-mail address' }, 422)
+
+  const { data: settings, error: settingsError } = await admin.from('instance_settings').select('*').single()
+  if (settingsError) return json({ error: settingsError.message }, 500)
+
+  const locale: Locale = LOCALES.includes(body.locale as Locale)
+    ? (body.locale as Locale)
+    : (settings.default_locale as Locale)
+  const intlLocale = locale === 'ca-valencia' ? 'ca-ES' : locale === 'es' ? 'es-ES' : 'en-GB'
+  const associationName = settings.short_name || settings.legal_name || 'Kin Charity Ops'
+  const memberFullName = `${member.first_name} ${member.last_name}`
+
+  const email = renderWelcomeEmail(locale, {
+    associationName,
+    legalName: settings.legal_name || associationName,
+    taxId: settings.tax_id,
+    contactEmail: settings.contact_email,
+    memberFirstName: member.first_name,
+    memberFullName,
+    memberNumber: member.member_number,
+    feeAmount: new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'EUR' }).format(
+      Number(settings.membership_fee_amount),
+    ),
+    feeMonths: settings.membership_fee_months,
+    bankDetails: settings.bank_details?.trim() || null,
+    paymentReference: `${member.member_number} ${memberFullName}`,
+    note: settings.welcome_email_note?.trim() || null,
+  })
+
+  const log = (status: 'sent' | 'failed', error?: string) =>
+    admin.from('email_log').insert({
+      kind: 'welcome',
+      member_id: member.id,
+      recipient: member.email,
+      locale,
+      status,
+      error: error ?? null,
+      sent_by: userId,
+    })
+
+  try {
+    const port = Number(env('SMTP_PORT', '465'))
+    const transporter = nodemailer.createTransport({
+      host: env('SMTP_HOST'),
+      port,
+      secure: (Deno.env.get('SMTP_SECURE') ?? String(port === 465)) === 'true',
+      auth: Deno.env.get('SMTP_USER') ? { user: env('SMTP_USER'), pass: env('SMTP_PASSWORD') } : undefined,
+    })
+    await transporter.sendMail({
+      from: { name: associationName, address: env('SMTP_FROM') },
+      replyTo: settings.contact_email || undefined,
+      to: member.email,
+      subject: email.subject,
+      text: email.text,
+      html: email.html,
+    })
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    await log('failed', message)
+    return json({ error: `E-mail could not be sent: ${message}` }, 502)
+  }
+
+  await log('sent')
+  const today = new Date().toISOString().slice(0, 10)
+  await userClient.from('members').update({ welcome_email_sent_on: today }).eq('id', member.id)
+  return json({ sent: true, recipient: member.email, locale })
+})

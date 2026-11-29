@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Installed via `npm install` (prepare script sets core.hooksPath=.githooks).
+set -euo pipefail
+scripts/check-forbidden-data.sh --staged
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --no-banner --redact
+fi

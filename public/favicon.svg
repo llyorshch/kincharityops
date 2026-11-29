@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Demo Families Association">
+  <rect width="64" height="64" rx="14" fill="#0f766e"/>
+  <circle cx="22" cy="24" r="7" fill="#fff"/>
+  <circle cx="42" cy="28" r="5" fill="#f59e0b"/>
+  <path d="M10 52c0-9 5.5-15 12-15s12 6 12 15z" fill="#fff"/>
+  <path d="M33 52c0-7 4-11 9-11s9 4 9 11z" fill="#f59e0b"/>
+</svg>

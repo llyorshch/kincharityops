@@ -1,0 +1,148 @@
+# Kin Charity Ops
+
+Open-source management app for **family-oriented non-profit associations**: membership requests,
+members and families, membership fees, digital member cards, assistance records with tags, and a
+knowledge base of partner organizations.
+
+- **One instance per association**: same code, separate Supabase project and frontend build, with the
+  association's own branding. A discreet "Powered by Kin Charity Ops" appears in the footer.
+- **Privacy first**: two access levels enforced with PostgreSQL Row Level Security, sensitive fields in
+  separate private tables, full audit log. Designed with the EU GDPR in mind.
+- **Multilingual**: English, Spanish and Valencian (`en`, `es`, `ca-valencia`).
+- **Sign-in**: e-mail + password, Google and Microsoft. New accounts must be approved by an administrator.
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query, react-router, i18next |
+| Backend | Supabase (PostgreSQL + RLS, Auth, Storage, Edge Functions) |
+| Tests | Vitest, pgTAP (`supabase test db`) |
+| CI/CD | GitHub Actions, Cloudflare Pages (demo) |
+
+## Local development
+
+Requirements: Node.js 22+, Docker (your user must be able to run `docker` without `sudo`).
+
+```bash
+npm install            # also enables the git hooks in .githooks/
+npm run db:start       # starts the local Supabase stack (Postgres, Auth, Studio, Mailpit)
+npm run env:local      # writes .env.local with the local Supabase URL and key
+npm run dev            # http://127.0.0.1:5173
+```
+
+`npm run db:reset` re-applies all migrations and the fictitious seed. Demo users (password `demo-password`):
+
+| E-mail | Role |
+|---|---|
+| `admin@demo.example` | Administrator |
+| `restricted@demo.example` | Restricted access |
+| `general@demo.example` | General access |
+| `pending@demo.example` | Pending approval |
+
+Useful local URLs: Supabase Studio at http://127.0.0.1:54323, Mailpit (sign-up and password e-mails) at
+http://127.0.0.1:54324.
+
+Other scripts: `npm test`, `npm run test:db`, `npm run lint`, `npm run typecheck`, `npm run seed:generate`.
+
+### Google and Microsoft sign-in
+
+1. Create OAuth credentials in Google Cloud Console and an app registration in Microsoft Entra ID.
+   Redirect URI: `http://127.0.0.1:54321/auth/v1/callback` locally, `https://<project-ref>.supabase.co/auth/v1/callback` in the cloud.
+2. Put the IDs and secrets in `supabase/.env` (git-ignored):
+   ```
+   SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=...
+   SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=...
+   SUPABASE_AUTH_EXTERNAL_AZURE_CLIENT_ID=...
+   SUPABASE_AUTH_EXTERNAL_AZURE_SECRET=...
+   ```
+3. Set `"enabled": true` for the provider in `supabase/config.jsonc` and restart the stack.
+
+Each instance chooses which buttons to show in `brand.json` (`authProviders`).
+
+## Reports
+
+**Reports** shows the figures needed for the annual report, audits and grant applications for any period
+(and optionally a region): assistance by month, tag, channel, topic, referral and sex; members joining
+and leaving, by status, region, special zone and origin; family size and children by age; contacts and
+conversion. Totals are computed in the database (`report_*` functions) and include confidential records
+without exposing personal data. Every chart and the full summary export to CSV (`;` separator for
+Spanish/Valencian spreadsheets). Record-level exports (assistance records, member list) are only available
+to users with restricted access.
+
+## E-mail
+
+When a member is created (directly or from a contact) the app can send a **welcome e-mail** with the
+membership number, the fee and the association's bank details. It is sent by the
+`send-welcome-email` Edge Function over SMTP, in English, Spanish or Valencian.
+
+- **Locally** e-mails are caught by Mailpit (http://127.0.0.1:54324); nothing leaves your machine.
+- **In the cloud** set the SMTP secrets of each instance:
+  ```bash
+  supabase secrets set SMTP_HOST=smtp.example.com SMTP_PORT=465 SMTP_SECURE=true \
+    SMTP_USER=... SMTP_PASSWORD=... SMTP_FROM=no-reply@your-domain
+  ```
+  Hosted Supabase Edge Functions cannot use ports 25/587, so use an SMTP provider on port 465.
+  Without SMTP configuration the function reports an error and nothing is sent (this is the case in the public demo).
+
+Every attempt is recorded in `email_log` (without the message body).
+
+## Association details
+
+Administrators edit the association's short name (UI), legal name (formal communications), tax ID,
+contact e-mail, logo, membership fee and bank details under **Settings → Association**. These values
+override the build-time defaults of the instance's `brand.json`. Anonymous visitors can only read the
+name and logo; bank details are visible to approved users only.
+
+## Access model
+
+| Role | Can do |
+|---|---|
+| `pending` | Nothing until an administrator approves the account. |
+| `general` | Read/write operational data. Can *write* private notes but not read them. Cannot see assistance records with a sensitive tag. |
+| `restricted` | Everything above, including private data and sensitive records. |
+| `admin` | Everything, plus users, catalogs, settings and the audit log. |
+
+The rules live in `supabase/migrations/` and are covered by `supabase/tests/rls.test.sql`.
+
+Restricting access to **authorized devices** is delegated to the infrastructure in front of each
+production instance (for example Cloudflare Access / Zero Trust with device posture checks).
+
+## Instances and branding
+
+See [`instances/README.md`](instances/README.md). Only the fictitious `demo` instance is stored here.
+Build another instance with `INSTANCE_DIR=/path/outside/repo npm run build`.
+
+## Deployment
+
+The frontend is a static site (`dist/`) that can be served by any static host; the backend is either
+Supabase Cloud or self-hosted Supabase.
+
+The public demo is deployed by `.github/workflows/deploy-demo.yml` on every push to `main`:
+migrations + fictitious seed to the demo Supabase project, then the build to Cloudflare Pages.
+The demo database is reset nightly. Required configuration (GitHub environment `demo`):
+
+| Name | Type | Purpose |
+|---|---|---|
+| `SUPABASE_ACCESS_TOKEN` | secret | Supabase CLI personal access token |
+| `SUPABASE_DB_PASSWORD` | secret | Demo database password |
+| `CLOUDFLARE_API_TOKEN` | secret | Token with *Cloudflare Pages: Edit* |
+| `KCO_FORBIDDEN_PATTERNS` | secret | Private deny-list for the data guardrail (one regex per line) |
+| `SUPABASE_PROJECT_REF` | variable | Demo project reference |
+| `SUPABASE_PUBLISHABLE_KEY` | variable | Demo publishable (anon) key |
+| `CLOUDFLARE_ACCOUNT_ID` | variable | Cloudflare account |
+| `CLOUDFLARE_PAGES_PROJECT` | variable | Pages project name |
+
+## Data protection rules for contributors
+
+This repository is **public**. It must only ever contain **fictitious** data.
+
+- Never commit real spreadsheets, e-mails, documents, photos, names, addresses or ID numbers.
+- Demo data is generated by `scripts/generate-seed.ts` (faker, fixed seed, `@example.org` addresses).
+- `scripts/check-forbidden-data.sh` runs as a pre-commit hook and in CI. It blocks data file types,
+  valid Spanish DNI/NIE numbers, non-example e-mail addresses and a private deny-list of patterns kept
+  outside the repository (`~/.config/kincharityops/forbidden-patterns.txt` locally, a secret in CI).
+
+## License
+
+[GNU Affero General Public License v3.0](LICENSE).
