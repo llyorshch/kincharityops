@@ -1,7 +1,7 @@
 -- RLS tests for the access model. Run with `npm run test:db` (requires the local stack and the demo seed).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(61);
+select plan(64);
 
 create or replace function pg_temp.login_as(p_email text) returns void language plpgsql as $$
 begin
@@ -129,6 +129,14 @@ reset role;
 
 select pg_temp.login_as('admin@demo.example');
 select is(public.can_manage_accounting(), true, 'admin: always has the accounting permission');
+select throws_ok($$update public.instance_flags set receipt_uploads_enabled = true$$,
+  '42501', null, 'admin: cannot change instance flags through the API');
+reset role;
+
+select is(public.receipt_uploads_enabled(), false, 'the demo seed disables receipt uploads');
+select pg_temp.login_as('accounting@demo.example');
+select throws_ok($$insert into storage.objects (bucket_id, name) values ('receipts', 'x/receipt.pdf')$$,
+  '42501', null, 'accounting: cannot upload receipts when uploads are disabled');
 reset role;
 
 -- ---------------------------------------------------------------------------------------------------

@@ -16,3 +16,16 @@ export function useMemberFeeOverview(memberId: string) {
     },
   })
 }
+
+/** Whether payment receipts can be uploaded in this instance (disabled in the public demo). */
+export function useReceiptUploadsEnabled() {
+  return useQuery({
+    queryKey: ['receipt-uploads-enabled'],
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('receipt_uploads_enabled')
+      if (error) throw error
+      return data as boolean
+    },
+  })
+}

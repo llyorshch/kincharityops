@@ -63,6 +63,8 @@ values (gen_random_uuid(), ${q(id)}, ${q(id)}, ${q({ sub: id, email: u.email })}
 out.push('')
 
 // --- Settings and catalogs -------------------------------------------------------------------------
+// The demo credentials are public: nobody may upload files (payment receipts).
+out.push('update public.instance_flags set receipt_uploads_enabled = false;')
 // Sample privacy notice for the fictitious association. Real instances must write their own.
 const privacyPolicy = t(
   [

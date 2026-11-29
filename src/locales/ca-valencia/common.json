@@ -696,7 +696,8 @@
     "remindersSent_one": "{{count}} recordatori enviat.",
     "remindersSent_other": "{{count}} recordatoris enviats.",
     "remindersCaptured_one": "Mode demo: {{count}} recordatori simulat (no s'ha enviat res). Obri un associat per a vore'l.",
-    "remindersCaptured_other": "Mode demo: {{count}} recordatoris simulats (no s'ha enviat res). Obri un associat per a vore'ls."
+    "remindersCaptured_other": "Mode demo: {{count}} recordatoris simulats (no s'ha enviat res). Obri un associat per a vore'ls.",
+    "receiptUploadsDisabled": "La pujada de justificants està desactivada en esta instància."
   },
   "duplicates": {
     "title": "Possibles duplicats",

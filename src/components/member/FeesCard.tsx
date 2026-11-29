@@ -8,7 +8,7 @@ import { useAssociationSettings } from '@/lib/association'
 import { useAuth } from '@/lib/auth'
 import { sendFeeReminder } from '@/lib/email'
 import { addMonths, daysUntil, today, useFormatters } from '@/lib/format'
-import { RECEIPTS_BUCKET, useMemberFeeOverview } from '@/lib/fees'
+import { RECEIPTS_BUCKET, useMemberFeeOverview, useReceiptUploadsEnabled } from '@/lib/fees'
 import { supabase } from '@/lib/supabase'
 import {
   canManageAccounting,
@@ -208,6 +208,7 @@ function PaymentForm({
   const { t } = useTranslation()
   const { session } = useAuth()
   const settings = useAssociationSettings()
+  const uploadsEnabled = useReceiptUploadsEnabled().data === true
   const months = settings.data?.membership_fee_months ?? 12
   // A renewal paid before the current period ends starts when that period ends; otherwise it starts today.
   const defaultStart = paidUntil && paidUntil >= today() ? paidUntil : today()
@@ -303,8 +304,13 @@ function PaymentForm({
           onChange={(e) => setPeriodEnd(e.target.value)}
         />
       </Field>
-      <Field label={t('fees.receipt')} hint={t('fees.receiptHint')} className="sm:col-span-2">
+      <Field
+        label={t('fees.receipt')}
+        hint={uploadsEnabled ? t('fees.receiptHint') : t('fees.receiptUploadsDisabled')}
+        className="sm:col-span-2"
+      >
         <Input
+          disabled={!uploadsEnabled}
           type="file"
           accept={RECEIPT_TYPES}
           onChange={(e) => {

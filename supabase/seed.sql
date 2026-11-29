@@ -47,6 +47,7 @@ insert into auth.identities (id, user_id, provider_id, identity_data, provider, 
 values (gen_random_uuid(), '9db52bec-0a21-44b8-b5e7-bef62f66d632', '9db52bec-0a21-44b8-b5e7-bef62f66d632', '{"sub":"9db52bec-0a21-44b8-b5e7-bef62f66d632","email":"pending@demo.example"}'::jsonb, 'email', now(), now(), now());
 update public.profiles set role = 'pending', can_manage_accounting = false where id = '9db52bec-0a21-44b8-b5e7-bef62f66d632';
 
+update public.instance_flags set receipt_uploads_enabled = false;
 update public.instance_settings set default_locale = 'en', membership_fee_amount = 25, membership_fee_months = 12,
   short_name = 'Demo Families', legal_name = 'Demo Families Association (fictitious)', tax_id = 'G00000000',
   contact_email = 'info@demo.example',

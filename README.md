@@ -75,6 +75,9 @@ history, with the receipt in the private `receipts` storage bucket.
   payments, grant or remove exemptions, attach receipts and send fee reminders. Enforced in RLS and in the
   `send-member-email` function (`public.can_manage_accounting()`).
 - How many days before expiry a fee counts as "expiring soon" is set under **Settings → Privacy**.
+- Receipt uploads can be switched off per instance with `update public.instance_flags set
+  receipt_uploads_enabled = false;` (SQL only: not even app administrators can change instance flags).
+  The public demo seed does this, because its credentials are public.
 
 ## Duplicates
 

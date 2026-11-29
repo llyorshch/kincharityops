@@ -696,7 +696,8 @@
     "remindersSent_one": "{{count}} reminder sent.",
     "remindersSent_other": "{{count}} reminders sent.",
     "remindersCaptured_one": "Demo mode: {{count}} reminder simulated (nothing was sent). Open a member to preview it.",
-    "remindersCaptured_other": "Demo mode: {{count}} reminders simulated (nothing was sent). Open a member to preview them."
+    "remindersCaptured_other": "Demo mode: {{count}} reminders simulated (nothing was sent). Open a member to preview them.",
+    "receiptUploadsDisabled": "Receipt uploads are disabled in this instance."
   },
   "duplicates": {
     "title": "Possible duplicates",

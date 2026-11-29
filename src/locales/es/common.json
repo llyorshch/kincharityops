@@ -696,7 +696,8 @@
     "remindersSent_one": "{{count}} recordatorio enviado.",
     "remindersSent_other": "{{count}} recordatorios enviados.",
     "remindersCaptured_one": "Modo demo: {{count}} recordatorio simulado (no se ha enviado nada). Abre un asociado para verlo.",
-    "remindersCaptured_other": "Modo demo: {{count}} recordatorios simulados (no se ha enviado nada). Abre un asociado para verlos."
+    "remindersCaptured_other": "Modo demo: {{count}} recordatorios simulados (no se ha enviado nada). Abre un asociado para verlos.",
+    "receiptUploadsDisabled": "La subida de justificantes está desactivada en esta instancia."
   },
   "duplicates": {
     "title": "Posibles duplicados",
