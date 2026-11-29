@@ -36,6 +36,19 @@ jobs:
         with:
           version: 3.4.0
 
+      - name: Check Supabase access token
+        # Pasted secrets often carry stray spaces/newlines; strip them and report the format without revealing it.
+        run: |
+          token="$(printf '%s' "$SUPABASE_ACCESS_TOKEN" | tr -d '[:space:]')"
+          echo "::add-mask::$token"
+          echo "SUPABASE_ACCESS_TOKEN=$token" >> "$GITHUB_ENV"
+          if [[ "$token" == sbp_* ]]; then
+            echo "Access token format OK (starts with sbp_, ${#token} characters)."
+          else
+            echo "::error::SUPABASE_ACCESS_TOKEN must be a personal access token starting with 'sbp_' (Account → Access Tokens). Got ${#token} characters starting with '${token:0:3}'."
+            exit 1
+          fi
+
       - name: Link demo project
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
 
