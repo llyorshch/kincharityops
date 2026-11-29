@@ -54,7 +54,11 @@ jobs:
 
       - name: Deploy Edge Functions
         if: github.event_name != 'schedule'
-        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --yes
+        run: |
+          # The demo never sends e-mail: its credentials are public and its members are fictitious.
+          # Messages are captured in email_log and previewed in the app instead.
+          supabase secrets set EMAIL_DELIVERY=capture --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --yes
 
       - name: Reset demo database with fictitious seed
         # The demo database is disposable: migrations + seed are re-applied from scratch.

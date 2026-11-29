@@ -4,8 +4,12 @@
 // The caller must be an approved user (role general or above). The member is read with the caller's
 // permissions (RLS); the association settings and the e-mail log use the service role.
 //
-// SMTP configuration (secrets): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, SMTP_SECURE.
-// Note: hosted Supabase Edge Functions cannot connect to ports 25/587 — use port 465 (SMTP_SECURE=true).
+// Delivery (secret EMAIL_DELIVERY):
+//   smtp (default) — send through SMTP: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, SMTP_SECURE.
+//                    Hosted Supabase Edge Functions cannot connect to ports 25/587 — use port 465.
+//   capture        — do not send anything; store the rendered message in email_log so the app can preview
+//                    it. Used by the public demo, whose credentials are public and whose members have
+//                    fictitious addresses.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import nodemailer from 'npm:nodemailer@6'
 import { LOCALES, renderWelcomeEmail, type Locale } from './templates.ts'
@@ -92,16 +96,36 @@ Deno.serve(async (req) => {
     note: settings.welcome_email_note?.trim() || null,
   })
 
-  const log = (status: 'sent' | 'failed', error?: string) =>
-    admin.from('email_log').insert({
-      kind: 'welcome',
-      member_id: member.id,
-      recipient: member.email,
-      locale,
-      status,
-      error: error ?? null,
-      sent_by: userId,
-    })
+  const log = (status: 'sent' | 'failed' | 'captured', error?: string) =>
+    admin
+      .from('email_log')
+      .insert({
+        kind: 'welcome',
+        member_id: member.id,
+        recipient: member.email,
+        locale,
+        status,
+        error: error ?? null,
+        sent_by: userId,
+        subject: email.subject,
+        body_text: status === 'captured' ? email.text : null,
+        body_html: status === 'captured' ? email.html : null,
+      })
+      .select('id')
+      .single()
+
+  const markSent = () =>
+    userClient
+      .from('members')
+      .update({ welcome_email_sent_on: new Date().toISOString().slice(0, 10) })
+      .eq('id', member.id)
+
+  if ((Deno.env.get('EMAIL_DELIVERY') ?? 'smtp') === 'capture') {
+    const { data: entry, error: logError } = await log('captured')
+    if (logError) return json({ error: logError.message }, 500)
+    await markSent()
+    return json({ sent: false, captured: true, recipient: member.email, locale, log_id: entry.id })
+  }
 
   try {
     const port = Number(env('SMTP_PORT', '465'))
@@ -125,8 +149,7 @@ Deno.serve(async (req) => {
     return json({ error: `E-mail could not be sent: ${message}` }, 502)
   }
 
-  await log('sent')
-  const today = new Date().toISOString().slice(0, 10)
-  await userClient.from('members').update({ welcome_email_sent_on: today }).eq('id', member.id)
-  return json({ sent: true, recipient: member.email, locale })
+  const { data: entry } = await log('sent')
+  await markSent()
+  return json({ sent: true, captured: false, recipient: member.email, locale, log_id: entry?.id ?? null })
 })

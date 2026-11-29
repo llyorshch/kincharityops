@@ -7,7 +7,8 @@
     "language": "Language",
     "save": "Save",
     "cancel": "Cancel",
-    "none": "—"
+    "none": "—",
+    "close": "Close"
   },
   "nav": {
     "contacts": "Contacts",
@@ -453,7 +454,18 @@
     "language": "Language",
     "send": "Send",
     "resend": "Send again",
-    "sent": "E-mail sent to {{email}}."
+    "sent": "E-mail sent to {{email}}.",
+    "capturedAfterCreate": "Demo mode: the welcome e-mail was not sent, but you can preview it in the “Welcome e-mail” card.",
+    "captured": "Demo mode: nothing was sent to {{email}}. This is the e-mail the member would receive.",
+    "captureNotice": "Demo mode: this e-mail was not sent. It is shown exactly as the member would receive it.",
+    "history": "Recent e-mails",
+    "preview": "Preview",
+    "previewTo": "To: {{email}}",
+    "status": {
+      "sent": "Sent",
+      "failed": "Failed",
+      "captured": "Simulated"
+    }
   },
   "reports": {
     "title": "Reports",

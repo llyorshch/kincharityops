@@ -488,7 +488,9 @@
       "SMTP_HOST": "inbucket",
       "SMTP_PORT": "1025",
       "SMTP_SECURE": "false",
-      "SMTP_FROM": "no-reply@demo.example"
+      "SMTP_FROM": "no-reply@demo.example",
+      // "smtp" sends to Mailpit; "capture" behaves like the public demo (preview only, nothing sent).
+      "EMAIL_DELIVERY": "smtp"
     },
   },
 

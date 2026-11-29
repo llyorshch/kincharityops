@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Alert, Badge, Button, Card, Checkbox, Field, Input, PageHeader, Select, Table, Td, Textarea, Toolbar } from '@/components/ui'
 import { searchTerm, useFormatters } from '@/lib/format'
-import { sendWelcomeEmail } from '@/lib/email'
+import { trySendWelcomeEmail, type WelcomeOutcome } from '@/lib/email'
 import { Pagination, usePagination } from '@/lib/pagination'
 import { supabase } from '@/lib/supabase'
 import { useDebounced } from '@/lib/useDebounced'
@@ -78,8 +78,9 @@ export function ContactsPage() {
             setNotice(
               [
                 t('contacts.converted', { number }),
-                welcome === true && t('welcome.sentAfterCreate'),
-                typeof welcome === 'string' && t('welcome.failedAfterCreate', { message: welcome }),
+                welcome?.status === 'sent' && t('welcome.sentAfterCreate'),
+                welcome?.status === 'captured' && t('welcome.capturedAfterCreate'),
+                welcome?.status === 'failed' && t('welcome.failedAfterCreate', { message: welcome.message }),
               ]
                 .filter(Boolean)
                 .join(' '),
@@ -291,7 +292,7 @@ function ConvertForm({
 }: {
   contact: Contact
   onCancel: () => void
-  onDone: (result: { number: number; welcome: boolean | string | null }) => void
+  onDone: (result: { number: number; welcome: WelcomeOutcome | null }) => void
 }) {
   const { t } = useTranslation()
   const [firstName, ...rest] = contact.full_name.split(' ')
@@ -308,15 +309,8 @@ function ConvertForm({
       })
       if (error) throw error
       const created = data as { id: string; member_number: number }
-      let welcome: boolean | string | null = null
-      if (sendWelcome && contact.email) {
-        try {
-          await sendWelcomeEmail(created.id, i18n.resolvedLanguage ?? 'en')
-          welcome = true
-        } catch (err) {
-          welcome = (err as Error).message
-        }
-      }
+      const welcome =
+        sendWelcome && contact.email ? await trySendWelcomeEmail(created.id, i18n.resolvedLanguage ?? 'en') : null
       return { number: created.member_number, welcome }
     },
     onSuccess: onDone,

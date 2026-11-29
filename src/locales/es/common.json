@@ -7,7 +7,8 @@
     "language": "Idioma",
     "save": "Guardar",
     "cancel": "Cancelar",
-    "none": "—"
+    "none": "—",
+    "close": "Cerrar"
   },
   "nav": {
     "contacts": "Contactos",
@@ -453,7 +454,18 @@
     "language": "Idioma",
     "send": "Enviar",
     "resend": "Volver a enviar",
-    "sent": "Correo enviado a {{email}}."
+    "sent": "Correo enviado a {{email}}.",
+    "capturedAfterCreate": "Modo demo: el correo de bienvenida no se ha enviado, pero puedes ver cómo sería en la tarjeta «Correo de bienvenida».",
+    "captured": "Modo demo: no se ha enviado nada a {{email}}. Este es el correo que recibiría el asociado.",
+    "captureNotice": "Modo demo: este correo no se ha enviado. Se muestra tal como lo recibiría el asociado.",
+    "history": "Últimos correos",
+    "preview": "Ver",
+    "previewTo": "Para: {{email}}",
+    "status": {
+      "sent": "Enviado",
+      "failed": "Error",
+      "captured": "Simulado"
+    }
   },
   "reports": {
     "title": "Informes",

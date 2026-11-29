@@ -77,15 +77,21 @@ membership number, the fee and the association's bank details. It is sent by the
 `send-welcome-email` Edge Function over SMTP, in English, Spanish or Valencian.
 
 - **Locally** e-mails are caught by Mailpit (http://127.0.0.1:54324); nothing leaves your machine.
-- **In the cloud** set the SMTP secrets of each instance:
+- **In the public demo** nothing is sent (`EMAIL_DELIVERY=capture`, set by the deploy workflow): the
+  rendered e-mail is stored in `email_log` and shown as a preview in the member's “Welcome e-mail” card.
+  The demo credentials are public, so real delivery would let anyone send e-mail in the instance's name.
+- **In production** set the SMTP secrets of each instance:
   ```bash
   supabase secrets set SMTP_HOST=smtp.example.com SMTP_PORT=465 SMTP_SECURE=true \
     SMTP_USER=... SMTP_PASSWORD=... SMTP_FROM=no-reply@your-domain
   ```
   Hosted Supabase Edge Functions cannot use ports 25/587, so use an SMTP provider on port 465.
-  Without SMTP configuration the function reports an error and nothing is sent (this is the case in the public demo).
+  The recommended provider is [Resend](https://resend.com) (EU region available, free tier of 3,000
+  e-mails/month): verify the sending domain in Resend, create an API key and use
+  `SMTP_HOST=smtp.resend.com SMTP_PORT=465 SMTP_SECURE=true SMTP_USER=resend SMTP_PASSWORD=<API key>`.
+  Without SMTP configuration the function reports an error and nothing is sent.
 
-Every attempt is recorded in `email_log` (without the message body).
+Every attempt is recorded in `email_log` with its subject; the body is stored only for captured e-mails.
 
 ## Association details
 

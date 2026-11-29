@@ -7,7 +7,8 @@
     "language": "Idioma",
     "save": "Guardar",
     "cancel": "Cancel·lar",
-    "none": "—"
+    "none": "—",
+    "close": "Tancar"
   },
   "nav": {
     "contacts": "Contactes",
@@ -453,7 +454,18 @@
     "language": "Idioma",
     "send": "Enviar",
     "resend": "Tornar a enviar",
-    "sent": "Correu enviat a {{email}}."
+    "sent": "Correu enviat a {{email}}.",
+    "capturedAfterCreate": "Mode demo: el correu de benvinguda no s’ha enviat, però pots veure com seria en la targeta «Correu de benvinguda».",
+    "captured": "Mode demo: no s’ha enviat res a {{email}}. Este és el correu que rebria el soci.",
+    "captureNotice": "Mode demo: este correu no s’ha enviat. Es mostra tal com el rebria el soci.",
+    "history": "Últims correus",
+    "preview": "Vore",
+    "previewTo": "Per a: {{email}}",
+    "status": {
+      "sent": "Enviat",
+      "failed": "Error",
+      "captured": "Simulat"
+    }
   },
   "reports": {
     "title": "Informes",
