@@ -38,7 +38,9 @@ duplicate detection and merging, and GDPR tooling.
 ### Real e-mail delivery with Resend
 - Welcome e-mails and fee reminders in production: SMTP secrets of `send-member-email` (see README).
 - Optionally Supabase Auth e-mails: `scripts/configure-auth-smtp.sh`, run by the demo deploy once the
-  `RESEND_API_KEY` secret exists. Needs a Resend account, a verified domain (EU region) and an API key.
+  `RESEND_API_KEY` secret exists. Needs a Resend account, a verified domain and an API key.
+  Resend stores data in the US even with the EU sending region (see README); evaluate an EU-hosted
+  provider if that is not acceptable.
 
 ### First real instance (local only)
 - Branding, catalogs (tags, regions, special zones, referral bodies) and settings of the first real

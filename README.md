@@ -1,3 +1,15 @@
+<p align="center">
+  <img src="docs/images/logo.png" alt="Kin Charity Ops" width="360">
+</p>
+
+<p align="center">
+  <strong>Open-source management for family-oriented non-profit associations</strong><br>
+  <a href="https://kincharityops-demo.pages.dev">Live demo</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="backlog.md">Backlog</a> ·
+  <a href="LICENSE">AGPL-3.0</a>
+</p>
+
 # Kin Charity Ops
 
 Open-source management app for **family-oriented non-profit associations**: membership requests,
@@ -10,6 +22,22 @@ knowledge base of partner organizations.
   separate private tables, full audit log. Designed with the EU GDPR in mind.
 - **Multilingual**: English, Spanish and Valencian (`en`, `es`, `ca-valencia`).
 - **Sign-in**: e-mail + password, Google and Microsoft. New accounts must be approved by an administrator.
+
+## Screenshots
+
+All data shown is fictitious (generated demo seed).
+
+**Dashboard**: what needs attention today, by area.
+
+![Dashboard](docs/images/screenshot-dashboard.png)
+
+**Membership fees**: who is up to date, who needs a reminder, and income per month.
+
+![Membership fees](docs/images/screenshot-fees.png)
+
+**Possible duplicates**: members that may be the same family, ready to merge or dismiss.
+
+![Possible duplicates](docs/images/screenshot-duplicates.png)
 
 ## Stack
 
@@ -127,8 +155,8 @@ the fee renewal reminders.
     SMTP_USER=... SMTP_PASSWORD=... SMTP_FROM=no-reply@your-domain
   ```
   Hosted Supabase Edge Functions cannot use ports 25/587, so use an SMTP provider on port 465.
-  The recommended provider is [Resend](https://resend.com) (EU region available, free tier of 3,000
-  e-mails/month): verify the sending domain in Resend, create an API key and use
+  The recommended provider is [Resend](https://resend.com) (free tier of 3,000 e-mails/month; see the
+  data location note below): verify the sending domain in Resend, create an API key and use
   `SMTP_HOST=smtp.resend.com SMTP_PORT=465 SMTP_SECURE=true SMTP_USER=resend SMTP_PASSWORD=<API key>`.
   Without SMTP configuration the function reports an error and nothing is sent.
 
@@ -148,8 +176,15 @@ AUTH_SMTP_SENDER_NAME="Your association" bash scripts/configure-auth-smtp.sh
 
 The demo deploy runs it automatically when the `demo` environment has the `RESEND_API_KEY` secret and
 the `AUTH_SMTP_SENDER_EMAIL` (and optionally `AUTH_SMTP_SENDER_NAME`) variables. In Resend, create the
-domain in the EU region (`eu-west-1`), add its DNS records (DKIM, SPF via the `send` subdomain) and use
-an API key restricted to *Sending access* for that domain.
+domain (the EU sending region, `eu-west-1`, is recommended for delivery speed in Europe), add its
+DNS records (DKIM, SPF via the `send` subdomain) and use an API key
+restricted to *Sending access* for that domain.
+
+**Data location.** Resend's sending region only decides where e-mails are sent from. Resend stores
+customer data (message content, delivery logs, account records) in the United States whatever the
+region, and transfers rely on the Standard Contractual Clauses in its DPA and the EU-U.S. Data Privacy
+Framework (see [Resend GDPR](https://resend.com/security/gdpr)). Take this into account in the
+association's record of processing activities, or choose an EU-hosted SMTP provider instead.
 
 ## Association details
 
