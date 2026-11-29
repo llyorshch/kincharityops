@@ -488,9 +488,9 @@
       "SMTP_HOST": "inbucket",
       "SMTP_PORT": "1025",
       "SMTP_SECURE": "false",
-      "SMTP_FROM": "no-reply@demo.example",
-      // "smtp" sends to Mailpit; "capture" behaves like the public demo (preview only, nothing sent).
-      "EMAIL_DELIVERY": "smtp"
+      "SMTP_FROM": "no-reply@demo.example"
+      // EMAIL_DELIVERY defaults to "smtp" (Mailpit). Add "EMAIL_DELIVERY": "capture" to preview e-mails
+      // in the app like the public demo does (nothing is sent).
     },
   },
 
