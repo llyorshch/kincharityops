@@ -81,4 +81,10 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main
+          # Create the Pages project on first deploy if it does not exist yet.
+          preCommands: |
+            npx wrangler pages project list
+            if ! npx wrangler pages project list | grep -qw "${{ vars.CLOUDFLARE_PAGES_PROJECT }}"; then
+              npx wrangler pages project create "${{ vars.CLOUDFLARE_PAGES_PROJECT }}" --production-branch=main
+            fi
+          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main --commit-dirty=true
