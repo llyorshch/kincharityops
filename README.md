@@ -38,6 +38,7 @@ npm run dev            # http://127.0.0.1:5173
 | `admin@demo.example` | Administrator |
 | `restricted@demo.example` | Restricted access |
 | `general@demo.example` | General access |
+| `accounting@demo.example` | General access + accounting permission |
 | `pending@demo.example` | Pending approval |
 
 Useful local URLs: Supabase Studio at http://127.0.0.1:54323, Mailpit (sign-up and password e-mails) at
@@ -60,6 +61,42 @@ Other scripts: `npm test`, `npm run test:db`, `npm run lint`, `npm run typecheck
 
 Each instance chooses which buttons to show in `brand.json` (`authProviders`).
 
+## Membership fees
+
+**Fees** lists every member's fee situation (up to date, expiring soon, overdue, no payment yet, exempt)
+with the income of the year, CSV export and bulk renewal reminders. Each member page has the payment
+history, with the receipt in the private `receipts` storage bucket.
+
+- The member status follows the payments: a current payment makes a member *active*; when the last
+  period ends the member goes back to *pending payment* (trigger on `membership_fees` plus a nightly
+  `pg_cron` job). *Exempt*, *issue* and *left* are never changed automatically.
+- **Accounting permission** (`profiles.can_manage_accounting`, granted by administrators under **Users**):
+  everyone can read fees, but only accounting managers and administrators can record, change or delete
+  payments, grant or remove exemptions, attach receipts and send fee reminders. Enforced in RLS and in the
+  `send-member-email` function (`public.can_manage_accounting()`).
+- How many days before expiry a fee counts as "expiring soon" is set under **Settings → Privacy**.
+
+## Duplicates
+
+Member and contact forms warn while typing when the person may already exist (same ID document, e-mail
+or phone, or a very similar name, accent-insensitive). **Members → Possible duplicates** lists candidate
+pairs: users with restricted access can merge them (payments, family, assistance records and contacts
+move to the kept record and empty fields are filled in), and anyone can mark a pair as different families.
+
+## Data protection (GDPR)
+
+- **Privacy notice** per language, with a version stamped on each member's consent; public at `/privacy`.
+- **Export** (rights of access and portability): a JSON file with everything stored about a member or
+  contact. Restricted access.
+- **Erasure** (right to erasure): administrators only. Members are anonymised (payments are kept for
+  accounting); contacts are deleted. Personal data is also removed from the audit log snapshots.
+- **Retention policy**: contacts that never joined and members who left are erased/anonymised after a
+  configurable period, after reviewing the candidates under **Settings → Privacy**.
+- **Requests register** (**Data requests**, restricted access): requests to exercise rights with their
+  one-month deadline.
+- **Audit log** (**Settings → Audit log**): who changed what and when, with field-level details.
+- **Allowed e-mail domains** for sign-up (**Settings → Privacy**).
+
 ## Reports
 
 **Reports** shows the figures needed for the annual report, audits and grant applications for any period
@@ -74,7 +111,8 @@ to users with restricted access.
 
 When a member is created (directly or from a contact) the app can send a **welcome e-mail** with the
 membership number, the fee and the association's bank details. It is sent by the
-`send-welcome-email` Edge Function over SMTP, in English, Spanish or Valencian.
+`send-member-email` Edge Function over SMTP, in English, Spanish or Valencian. The same function sends
+the fee renewal reminders.
 
 - **Locally** e-mails are caught by Mailpit (http://127.0.0.1:54324); nothing leaves your machine.
 - **In the public demo** nothing is sent (`EMAIL_DELIVERY=capture`, set by the deploy workflow): the

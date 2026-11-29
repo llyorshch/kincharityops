@@ -3,6 +3,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Alert, Button, ButtonLink, Card, Checkbox, Field, Input, PageHeader, Select, Textarea } from '@/components/ui'
+import { DuplicateWarning } from '@/components/DuplicateWarning'
+import { PersonalDataCard } from '@/components/PersonalDataCard'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { CHANNELS, CONTACT_STATUSES, hasRole, type Channel, type ContactStatus } from '@/lib/types'
@@ -161,6 +163,11 @@ export function ContactPage() {
               <Input type="tel" value={form.phone ?? ''} onChange={(e) => set('phone', e.target.value)} />
             </Field>
             <div />
+            {!isConverted && (
+              <div className="sm:col-span-4">
+                <DuplicateWarning name={form.full_name} email={form.email} phone={form.phone} excludeContactId={c.id} />
+              </div>
+            )}
             {canReadPrivate ? (
               <Field label={t('contacts.message')} hint={t('members.privateDataHint')} className="sm:col-span-4">
                 <Textarea value={message} onChange={(e) => setMessage(e.target.value)} />
@@ -263,6 +270,15 @@ export function ContactPage() {
           </div>
         )}
       </form>
+      <div className="grid gap-3 lg:grid-cols-3">
+        <PersonalDataCard
+          kind="contact"
+          id={c.id}
+          number={c.contact_number}
+          consentAt={c.gdpr_consent_at}
+          linkedToMember={isConverted}
+        />
+      </div>
     </section>
   )
 }

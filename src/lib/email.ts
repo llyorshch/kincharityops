@@ -1,7 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 
-export interface WelcomeEmailResult {
+export interface MemberEmailResult {
   /** Delivered to the SMTP server. */
   sent: boolean
   /** Not sent: stored for preview only (EMAIL_DELIVERY=capture, public demo). */
@@ -22,10 +22,9 @@ export async function trySendWelcomeEmail(memberId: string, locale: string): Pro
   }
 }
 
-/** Sends the welcome e-mail (membership number, fee and payment details) through the Edge Function. */
-export async function sendWelcomeEmail(memberId: string, locale: string) {
-  const { data, error } = await supabase.functions.invoke('send-welcome-email', {
-    body: { member_id: memberId, locale },
+async function sendMemberEmail(kind: 'welcome' | 'fee_reminder', memberId: string, locale: string) {
+  const { data, error } = await supabase.functions.invoke('send-member-email', {
+    body: { member_id: memberId, kind, locale },
   })
   if (error) {
     if (error instanceof FunctionsHttpError) {
@@ -34,5 +33,11 @@ export async function sendWelcomeEmail(memberId: string, locale: string) {
     }
     throw error
   }
-  return data as WelcomeEmailResult
+  return data as MemberEmailResult
 }
+
+/** Sends the welcome e-mail (membership number, fee and payment details). */
+export const sendWelcomeEmail = (memberId: string, locale: string) => sendMemberEmail('welcome', memberId, locale)
+
+/** Sends a fee renewal reminder. Accounting managers and administrators only. */
+export const sendFeeReminder = (memberId: string, locale: string) => sendMemberEmail('fee_reminder', memberId, locale)

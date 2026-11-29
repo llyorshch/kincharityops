@@ -40,10 +40,11 @@ out.push('-- 100% fictitious demo data.')
 out.push('')
 
 // --- Demo users ------------------------------------------------------------------------------------
-const users = [
+const users: { email: string; name: string; role: string; accounting?: boolean }[] = [
   { email: 'admin@demo.example', name: 'Demo Admin', role: 'admin' },
   { email: 'restricted@demo.example', name: 'Demo Restricted', role: 'restricted' },
   { email: 'general@demo.example', name: 'Demo General', role: 'general' },
+  { email: 'accounting@demo.example', name: 'Demo Accounting', role: 'general', accounting: true },
   { email: 'pending@demo.example', name: 'Demo Pending', role: 'pending' },
 ]
 const userIds = users.map(() => faker.string.uuid())
@@ -57,15 +58,44 @@ values ('00000000-0000-0000-0000-000000000000', ${q(id)}, 'authenticated', 'auth
   '{"provider":"email","providers":["email"]}', ${q({ full_name: u.name })}, now(), now(), '', '', '', '');`)
   out.push(`insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values (gen_random_uuid(), ${q(id)}, ${q(id)}, ${q({ sub: id, email: u.email })}, 'email', now(), now(), now());`)
-  out.push(`update public.profiles set role = ${q(u.role)} where id = ${q(id)};`)
+  out.push(`update public.profiles set role = ${q(u.role)}, can_manage_accounting = ${!!u.accounting} where id = ${q(id)};`)
 })
 out.push('')
 
 // --- Settings and catalogs -------------------------------------------------------------------------
+// Sample privacy notice for the fictitious association. Real instances must write their own.
+const privacyPolicy = t(
+  [
+    'Demo Families Association (fictitious) is the data controller for the personal data of its members and of the people who contact it.',
+    'Purpose: managing membership, membership fees and the support provided to families. Legal basis: the membership relationship and, for special categories of data, your explicit consent.',
+    'Your data is only accessible to authorised staff of the association and is never sold or shared for marketing purposes. It is stored in the European Union.',
+    'Retention: requests that do not result in membership are deleted after 12 months; member data is anonymised 6 years after leaving, except accounting records required by law.',
+    'You can exercise your rights of access, rectification, erasure, restriction, portability and objection by writing to info@demo.example. You may also lodge a complaint with your data protection authority.',
+    'This is a sample notice for a fictitious organisation.',
+  ].join('\n\n'),
+  [
+    'Demo Families Association (ficticia) es la responsable del tratamiento de los datos personales de sus asociados y de las personas que contactan con ella.',
+    'Finalidad: gestionar las altas, las cuotas y la atención a las familias. Base jurídica: la relación asociativa y, para las categorías especiales de datos, tu consentimiento explícito.',
+    'Tus datos solo son accesibles para el personal autorizado de la asociación y nunca se venden ni se ceden con fines comerciales. Se almacenan en la Unión Europea.',
+    'Conservación: las solicitudes que no terminan en alta se eliminan a los 12 meses; los datos de los asociados se anonimizan 6 años después de la baja, salvo los registros contables exigidos por ley.',
+    'Puedes ejercer tus derechos de acceso, rectificación, supresión, limitación, portabilidad y oposición escribiendo a info@demo.example. También puedes reclamar ante la autoridad de protección de datos.',
+    'Este es un texto de ejemplo de una organización ficticia.',
+  ].join('\n\n'),
+  [
+    "Demo Families Association (fictícia) és la responsable del tractament de les dades personals dels seus associats i de les persones que hi contacten.",
+    'Finalitat: gestionar les altes, les quotes i l’atenció a les famílies. Base jurídica: la relació associativa i, per a les categories especials de dades, el teu consentiment explícit.',
+    "Les teues dades només són accessibles per al personal autoritzat de l'associació i mai no es venen ni es cedixen amb finalitats comercials. S'emmagatzemen en la Unió Europea.",
+    "Conservació: les sol·licituds que no acaben en alta s'eliminen als 12 mesos; les dades dels associats s'anonimitzen 6 anys després de la baixa, excepte els registres comptables exigits per llei.",
+    "Pots exercir els teus drets d'accés, rectificació, supressió, limitació, portabilitat i oposició escrivint a info@demo.example. També pots reclamar davant de l'autoritat de protecció de dades.",
+    "Este és un text d'exemple d'una organització fictícia.",
+  ].join('\n\n'),
+)
 out.push(`update public.instance_settings set default_locale = 'en', membership_fee_amount = 25, membership_fee_months = 12,
   short_name = 'Demo Families', legal_name = 'Demo Families Association (fictitious)', tax_id = 'G00000000',
   contact_email = 'info@demo.example',
-  bank_details = ${q('Account holder: Demo Families Association\nBank: Example Bank (fictitious)\nIBAN: XX00 0000 0000 0000 0000 0000\nBizum: not available in the demo')};`)
+  bank_details = ${q('Account holder: Demo Families Association\nBank: Example Bank (fictitious)\nIBAN: XX00 0000 0000 0000 0000 0000\nBizum: not available in the demo')},
+  retention_contact_months = 12, retention_member_years = 6, privacy_policy_version = 'v1',
+  privacy_policy = ${q(privacyPolicy)};`)
 
 const regions = [
   ['north', t('Northern District', 'Distrito Norte', 'Districte Nord')],
@@ -164,9 +194,11 @@ for (let i = 0; i < 60; i++) {
   const channel = faker.helpers.arrayElement(channels)
   const email = fakeEmail(first, last)
   const phone = fakePhone()
-  out.push(`insert into public.contacts (id, contacted_on, full_name, email, phone, entry_channel, responded, response_channel, status, gdpr_consent_at)
+  out.push(`insert into public.contacts (id, contacted_on, full_name, email, phone, entry_channel, responded, response_channel, status,
+  gdpr_consent_at, created_at, updated_at)
 values (${q(contactId)}, ${q(iso(contactedOn))}, ${q(`${first} ${last}`)}, ${q(email)}, ${q(phone)}, ${q(channel)},
-  ${status !== 'pending'}, ${status !== 'pending' ? q('email') : 'null'}, ${q(status === 'converted' ? 'contacted' : status)}, now());`)
+  ${status !== 'pending'}, ${status !== 'pending' ? q('email') : 'null'}, ${q(status === 'converted' ? 'contacted' : status)},
+  ${q(iso(contactedOn))}, ${q(iso(contactedOn))}, ${q(iso(contactedOn))});`)
   out.push(
     `insert into public.contact_private (contact_id, message) values (${q(contactId)}, ${q(faker.helpers.arrayElement(messages))});`,
   )
@@ -204,17 +236,86 @@ values (${q(memberId)}, ${q(faker.location.streetAddress())}, ${memberStatus ===
         `insert into public.family_members (member_id, relationship, birth_year) values (${q(memberId)}, 'child', ${faker.number.int({ min: 2008, max: 2026 })});`,
       )
     }
-    if (memberStatus === 'active') {
-      const end = new Date(joined)
-      end.setFullYear(end.getFullYear() + 1)
-      out.push(`insert into public.membership_fees (member_id, paid_on, amount, payment_method, period_start, period_end)
-values (${q(memberId)}, ${q(iso(joined))}, 25, ${q(faker.helpers.arrayElement(['bizum', 'bank_transfer']))}, ${q(iso(joined))}, ${q(iso(end))});`)
-      out.push(
-        `insert into public.member_cards (member_id, issued_on, expires_on) values (${q(memberId)}, ${q(iso(joined))}, ${q(iso(end))});`,
-      )
+    if (memberStatus === 'active' || memberStatus === 'left') {
+      // One payment per yearly period since joining. Some members skip the last renewal (overdue);
+      // the status follows the payments automatically (trigger on membership_fees).
+      const skipLastRenewal = memberStatus === 'active' && faker.datatype.boolean(0.3)
+      let start = new Date(joined)
+      let end = new Date(joined)
+      while (start <= today) {
+        end = new Date(start)
+        end.setFullYear(end.getFullYear() + 1)
+        const isRenewal = start.getTime() !== joined.getTime()
+        if (isRenewal && skipLastRenewal && end > today) break
+        const paidOn = new Date(start.getTime() + faker.number.int({ min: 0, max: 10 }) * 86400000)
+        out.push(`insert into public.membership_fees (member_id, paid_on, amount, payment_method, period_start, period_end, notes)
+values (${q(memberId)}, ${q(iso(paidOn < today ? paidOn : start))}, 25, ${q(faker.helpers.arrayElement(['bizum', 'bank_transfer', 'bank_transfer', 'cash']))},
+  ${q(iso(start))}, ${q(iso(end))}, ${isRenewal ? q('Renewal') : 'null'});`)
+        if (memberStatus === 'left') break
+        start = end
+      }
+      if (memberStatus === 'active') {
+        out.push(
+          `insert into public.member_cards (member_id, issued_on, expires_on) values (${q(memberId)}, ${q(iso(joined))}, ${q(iso(end))});`,
+        )
+      }
     }
   }
 }
+// --- Duplicates (for the duplicate review) and former members (for the retention policy) -----------
+const memberInsert = (m: {
+  id: string
+  joined: string
+  first: string
+  last: string
+  email: string | null
+  phone: string | null
+  status: string
+  issueReason?: string
+  duplicateOf?: string
+  leftOn?: string
+}) =>
+  `insert into public.members (id, joined_on, first_name, last_name, email, phone, municipality, region_id, origin, status,
+  issue_reason, possible_duplicate_of, gdpr_consent_at, gdpr_consent_version, left_on, leave_reason)
+values (${q(m.id)}, ${q(m.joined)}, ${q(m.first)}, ${q(m.last)}, ${q(m.email)}, ${q(m.phone)}, ${q(faker.location.city())},
+  ${q(faker.helpers.arrayElement(regionIds))}, 'phone', ${q(m.status)}, ${q(m.issueReason ?? null)}, ${q(m.duplicateOf ?? null)},
+  now(), 'v1', ${q(m.leftOn ?? null)}, ${q(m.leftOn ? 'Voluntary' : null)});`
+
+// 1) Same family registered twice by phone: second record without the second surname, flagged.
+const dupPhone = fakePhone()
+const dupA = faker.string.uuid()
+const dupB = faker.string.uuid()
+out.push(memberInsert({ id: dupA, joined: '2025-03-10', first: 'Lucía', last: 'Navarro Gil', email: 'lucia.navarro.gil@example.org', phone: dupPhone, status: 'pending_payment' }))
+out.push(memberInsert({ id: dupB, joined: '2026-10-02', first: 'Lucia', last: 'Navarro', email: null, phone: dupPhone, status: 'issue', issueReason: 'Possible duplicate: registered again by phone', duplicateOf: dupA }))
+// 2) Same e-mail, name typed differently.
+const dupEmail = 'rocio.martin.vidal@example.org'
+out.push(memberInsert({ id: faker.string.uuid(), joined: '2025-06-01', first: 'Rocío', last: 'Martín Vidal', email: dupEmail, phone: fakePhone(), status: 'pending_payment' }))
+out.push(memberInsert({ id: faker.string.uuid(), joined: '2026-09-15', first: 'Rocio', last: 'Martin', email: dupEmail.toUpperCase(), phone: null, status: 'pending_payment' }))
+// 3) Very similar names only (could be different people: to be reviewed).
+out.push(memberInsert({ id: faker.string.uuid(), joined: '2025-11-20', first: 'María José', last: 'García López', email: null, phone: fakePhone(), status: 'pending_payment' }))
+out.push(memberInsert({ id: faker.string.uuid(), joined: '2026-05-04', first: 'Maria Jose', last: 'Garcia Lopez', email: null, phone: fakePhone(), status: 'pending_payment' }))
+// 4) A pending contact who is already a member (same e-mail): shown when converting it.
+out.push(`insert into public.contacts (contacted_on, full_name, email, phone, entry_channel, status, created_at, updated_at)
+values ('2026-11-20', 'Lucía Navarro', 'lucia.navarro.gil@example.org', null, 'web', 'pending', '2026-11-20', '2026-11-20');`)
+// Fees about to expire (renewal reminders).
+for (const [joined, end] of [['2025-12-05', '2026-12-05'], ['2025-12-18', '2026-12-18']]) {
+  const id = faker.string.uuid()
+  const first = faker.person.firstName('female')
+  const last = `${faker.person.lastName()} ${faker.person.lastName()}`
+  out.push(memberInsert({ id, joined, first, last, email: fakeEmail(first, last), phone: fakePhone(), status: 'active' }))
+  out.push(`insert into public.membership_fees (member_id, paid_on, amount, payment_method, period_start, period_end)
+values (${q(id)}, ${q(joined)}, 25, 'bizum', ${q(joined)}, ${q(end)});`)
+}
+// Former members who left long ago: candidates for anonymisation under the retention policy.
+for (const leftOn of ['2018-06-30', '2019-12-31']) {
+  const id = faker.string.uuid()
+  const first = faker.person.firstName('female')
+  const last = `${faker.person.lastName()} ${faker.person.lastName()}`
+  out.push(memberInsert({ id, joined: '2016-01-15', first, last, email: fakeEmail(first, last), phone: fakePhone(), status: 'left', leftOn }))
+  out.push(`insert into public.membership_fees (member_id, paid_on, amount, payment_method, period_start, period_end)
+values (${q(id)}, '2017-01-15', 25, 'cash', '2017-01-15', '2018-01-15');`)
+}
+
 out.push(`select setval('public.member_number_seq', (select max(member_number) from public.members));`)
 out.push('')
 
@@ -250,6 +351,27 @@ values (${q(id)}, ${q(iso(faker.date.between({ from: '2026-01-01', to: today }))
     )
   }
 }
+
+// Keep the demo current: the data above is written as of SEED_DATE; shift every date so that it looks
+// as if the seed had been generated on the day it is loaded (the demo is reset every night).
+out.push(`set session_replication_role = replica;
+do $$
+declare
+  d integer := current_date - date ${q(iso(today))};
+  i interval := (current_date - date ${q(iso(today))}) * interval '1 day';
+begin
+  if d = 0 then return; end if;
+  update public.contacts set contacted_on = contacted_on + d, responded_on = responded_on + d,
+    created_at = created_at + i, updated_at = updated_at + i, gdpr_consent_at = gdpr_consent_at + i;
+  update public.members set joined_on = joined_on + d, welcome_email_sent_on = welcome_email_sent_on + d,
+    left_on = left_on + d, gdpr_consent_at = gdpr_consent_at + i;
+  update public.membership_fees set paid_on = paid_on + d, period_start = period_start + d, period_end = period_end + d;
+  update public.member_cards set issued_on = issued_on + d, expires_on = expires_on + d;
+  update public.assistance_records set occurred_on = occurred_on + d;
+end;
+$$;
+set session_replication_role = origin;
+select public.sync_all_member_fee_statuses();`)
 
 // The seed itself should not pollute the audit log.
 out.push('')

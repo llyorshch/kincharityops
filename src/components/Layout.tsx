@@ -21,9 +21,13 @@ export function Layout() {
     { to: '/', label: t('nav.dashboard'), end: true, tour: 'nav-dashboard' },
     { to: '/contacts', label: t('nav.contacts'), tour: 'nav-contacts' },
     { to: '/members', label: t('nav.members'), tour: 'nav-members' },
+    { to: '/fees', label: t('nav.fees'), tour: 'nav-fees' },
     { to: '/assistance', label: t('nav.assistance'), tour: 'nav-assistance' },
     { to: '/knowledge', label: t('nav.knowledge'), tour: 'nav-knowledge' },
     { to: '/reports', label: t('nav.reports'), tour: 'nav-reports' },
+    ...(hasRole(profile?.role, 'restricted')
+      ? [{ to: '/privacy-requests', label: t('nav.privacyRequests'), tour: 'nav-privacy-requests' }]
+      : []),
     ...(hasRole(profile?.role, 'admin')
       ? [
           { to: '/settings', label: t('nav.settings'), tour: 'nav-settings' },

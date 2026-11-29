@@ -17,13 +17,19 @@ import {
   Td,
   Textarea,
 } from '@/components/ui'
+import { DuplicateWarning, type DuplicateMatch } from '@/components/DuplicateWarning'
+import { FeesCard } from '@/components/member/FeesCard'
+import { PersonalDataCard } from '@/components/PersonalDataCard'
+import { useAssociationSettings } from '@/lib/association'
 import { useAuth } from '@/lib/auth'
 import { selectable, useRegions, useSpecialZones } from '@/lib/catalogs'
 import { sendWelcomeEmail, trySendWelcomeEmail, type WelcomeOutcome } from '@/lib/email'
+import { EmailHistory } from '@/components/EmailPreviewDialog'
+import { LocaleSelect } from '@/components/LocaleSelect'
 import { today, useFormatters } from '@/lib/format'
-import { LOCALES } from '@/lib/i18n'
 import { supabase } from '@/lib/supabase'
 import {
+  canManageAccounting,
   DOCUMENT_TYPES,
   FAMILY_RELATIONSHIPS,
   hasRole,
@@ -82,6 +88,8 @@ export function MemberPage() {
   const queryClient = useQueryClient()
   const { profile } = useAuth()
   const canReadPrivate = hasRole(profile?.role, 'restricted')
+  const canAccounting = canManageAccounting(profile)
+  const settings = useAssociationSettings()
   const fmt = useFormatters()
 
   const member = useQuery({
@@ -165,6 +173,7 @@ export function MemberPage() {
         welcome_email_sent_on: form.welcome_email_sent_on,
         in_broadcast_groups: form.in_broadcast_groups,
         gdpr_consent_at: form.gdpr_consent_at,
+        gdpr_consent_version: form.gdpr_consent_at ? (form.gdpr_consent_version ?? null) : null,
         communications_consent: form.communications_consent,
       })
       const privatePayload = nullify(privateForm)
@@ -218,6 +227,21 @@ export function MemberPage() {
     save.mutate()
   }
 
+  const markDuplicate = async (match: DuplicateMatch) => {
+    const { error } = await supabase
+      .from('members')
+      .update({
+        possible_duplicate_of: match.id,
+        status: 'issue',
+        issue_reason: t('duplicates.issueReason', { number: match.number }),
+      })
+      .eq('id', id!)
+    if (error) throw error
+    void queryClient.invalidateQueries({ queryKey: ['member', id] })
+    void queryClient.invalidateQueries({ queryKey: ['duplicate-candidates'] })
+  }
+  const exemptLocked = !canAccounting && form.status === 'exempt'
+
   const title = isNew
     ? t('members.new')
     : `#${member.data?.member_number} · ${member.data?.first_name} ${member.data?.last_name}`
@@ -242,6 +266,15 @@ export function MemberPage() {
         }
       />
 
+      {member.data?.erased_at && <Alert tone="info">{t('gdpr.alreadyErased')}</Alert>}
+      {member.data?.possible_duplicate_of && (
+        <Alert tone="warning">
+          {t('duplicates.flagged')}{' '}
+          <Link to="/members/duplicates" className="font-medium underline">
+            {t('duplicates.review')}
+          </Link>
+        </Alert>
+      )}
       {saved && <Alert tone="success">{t('common.saved')}</Alert>}
       {welcomeResult?.status === 'sent' && <Alert tone="success">{t('welcome.sentAfterCreate')}</Alert>}
       {welcomeResult?.status === 'captured' && <Alert tone="info">{t('welcome.capturedAfterCreate')}</Alert>}
@@ -290,6 +323,18 @@ export function MemberPage() {
               <Input value={form.municipality ?? ''} onChange={(e) => set('municipality', e.target.value)} />
             </Field>
             <RegionSelect value={form.region_id} onChange={(v) => set('region_id', v)} />
+            {!member.data?.erased_at && (
+              <div className="sm:col-span-4">
+                <DuplicateWarning
+                  name={`${form.first_name} ${form.last_name}`}
+                  email={form.email}
+                  phone={form.phone}
+                  document={privateForm.document_number}
+                  excludeMemberId={id}
+                  onMarkDuplicate={isNew || member.data?.possible_duplicate_of ? undefined : (m) => void markDuplicate(m)}
+                />
+              </div>
+            )}
             {selectable(specialZones.data, currentZoneIds).length > 0 && (
               <fieldset className="flex flex-wrap items-center gap-3 sm:col-span-4">
                 <legend className="mb-1 text-xs font-medium text-slate-600">{t('members.specialZones')}</legend>
@@ -317,15 +362,18 @@ export function MemberPage() {
               <Select
                 value={form.status}
                 onChange={(e) => set('status', e.target.value as MemberForm['status'])}
-                disabled={member.data?.status === 'left'}
+                disabled={member.data?.status === 'left' || exemptLocked}
               >
                 {MEMBER_STATUSES.filter((s) => s !== 'left' || member.data?.status === 'left').map((s) => (
-                  <option key={s} value={s}>
+                  <option key={s} value={s} disabled={s === 'exempt' && !canAccounting && form.status !== 'exempt'}>
                     {t(`enums.memberStatus.${s}`)}
                   </option>
                 ))}
               </Select>
             </Field>
+            <p className="-mt-1 text-[11px] text-slate-500">
+              {canAccounting ? t('fees.statusHint') : t('fees.statusHintNoAccounting')}
+            </p>
             {form.status === 'issue' && (
               <Field label={t('members.issueReason')}>
                 <Input value={form.issue_reason ?? ''} onChange={(e) => set('issue_reason', e.target.value)} />
@@ -346,7 +394,13 @@ export function MemberPage() {
             <Checkbox
               label={t('common.gdprConsent')}
               checked={form.gdpr_consent_at !== null}
-              onChange={(e) => set('gdpr_consent_at', e.target.checked ? new Date().toISOString() : null)}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  gdpr_consent_at: e.target.checked ? new Date().toISOString() : null,
+                  gdpr_consent_version: e.target.checked ? (settings.data?.privacy_policy_version ?? null) : null,
+                }))
+              }
             />
             <Checkbox
               label={t('members.communicationsConsent')}
@@ -407,6 +461,8 @@ export function MemberPage() {
                 <Checkbox
                   label={t('members.feeExempt')}
                   checked={privateForm.fee_exempt}
+                  disabled={!canAccounting}
+                  title={canAccounting ? undefined : t('fees.accountingOnly')}
                   onChange={(e) => setP('fee_exempt', e.target.checked)}
                 />
                 <Checkbox
@@ -419,6 +475,7 @@ export function MemberPage() {
                 <Field label={t('members.feeExemptionReason')} className="sm:col-span-4">
                   <Input
                     value={privateForm.fee_exemption_reason ?? ''}
+                    disabled={!canAccounting}
                     onChange={(e) => setP('fee_exemption_reason', e.target.value)}
                   />
                 </Field>
@@ -456,10 +513,19 @@ export function MemberPage() {
 
       {!isNew && member.data && (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <FeesCard memberId={member.data.id} memberEmail={member.data.email} />
           <FamilyCard memberId={member.data.id} />
           <MemberAssistanceCard memberId={member.data.id} />
           <WelcomeEmailCard member={member.data} />
           <LeaveCard member={member.data} />
+          <PersonalDataCard
+            kind="member"
+            id={member.data.id}
+            number={member.data.member_number}
+            consentAt={member.data.gdpr_consent_at}
+            consentVersion={member.data.gdpr_consent_version}
+            erased={!!member.data.erased_at}
+          />
         </div>
       )}
     </section>
@@ -696,53 +762,21 @@ function LeaveCard({ member }: { member: Member }) {
   )
 }
 
-interface EmailLogEntry {
-  id: number
-  status: 'sent' | 'failed' | 'captured'
-  recipient: string
-  locale: string
-  subject: string | null
-  error: string | null
-  sent_at: string
-}
-
-const EMAIL_STATUS_STYLES: Record<EmailLogEntry['status'], string> = {
-  sent: 'bg-emerald-50 text-emerald-800',
-  failed: 'bg-red-50 text-red-800',
-  captured: 'bg-sky-50 text-sky-800',
-}
-
 function WelcomeEmailCard({ member }: { member: Member }) {
   const { t, i18n } = useTranslation()
   const fmt = useFormatters()
   const queryClient = useQueryClient()
   const [locale, setLocale] = useState(i18n.resolvedLanguage ?? 'en')
   const [previewId, setPreviewId] = useState<number | null>(null)
-  const history = useQuery({
-    queryKey: ['email-log', member.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('email_log')
-        .select('id, status, recipient, locale, subject, error, sent_at')
-        .eq('member_id', member.id)
-        .order('sent_at', { ascending: false })
-        .limit(5)
-      if (error) throw error
-      return data as EmailLogEntry[]
-    },
-  })
   const send = useMutation({
     mutationFn: () => sendWelcomeEmail(member.id, locale),
     onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: ['member', member.id] })
-      void queryClient.invalidateQueries({ queryKey: ['email-log', member.id] })
       if (result.captured && result.log_id) setPreviewId(result.log_id)
     },
-    onError: () => void queryClient.invalidateQueries({ queryKey: ['email-log', member.id] }),
-  })
-  const dateTime = new Intl.DateTimeFormat(i18n.resolvedLanguage === 'ca-valencia' ? 'ca' : i18n.resolvedLanguage, {
-    dateStyle: 'short',
-    timeStyle: 'short',
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['member', member.id] })
+      void queryClient.invalidateQueries({ queryKey: ['email-log', member.id] })
+    },
   })
 
   return (
@@ -757,15 +791,7 @@ function WelcomeEmailCard({ member }: { member: Member }) {
           <Alert tone="warning">{t('welcome.noEmail')}</Alert>
         ) : (
           <div className="flex flex-wrap items-end gap-1.5">
-            <Field label={t('welcome.language')}>
-              <Select value={locale} onChange={(e) => setLocale(e.target.value)}>
-                {LOCALES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            <LocaleSelect value={locale} onChange={setLocale} />
             <Button variant="secondary" onClick={() => send.mutate()} disabled={send.isPending || member.status === 'left'}>
               {send.isPending ? t('app.loading') : member.welcome_email_sent_on ? t('welcome.resend') : t('welcome.send')}
             </Button>
@@ -773,97 +799,13 @@ function WelcomeEmailCard({ member }: { member: Member }) {
         )}
         {send.isSuccess &&
           (send.data.captured ? (
-            <Alert tone="info">{t('welcome.captured', { email: send.data.recipient })}</Alert>
+            <Alert tone="info">{t('email.captured', { email: send.data.recipient })}</Alert>
           ) : (
-            <Alert tone="success">{t('welcome.sent', { email: send.data.recipient })}</Alert>
+            <Alert tone="success">{t('email.sent', { email: send.data.recipient })}</Alert>
           ))}
         {send.error && <Alert tone="error">{t('app.error', { message: send.error.message })}</Alert>}
-
-        {history.data && history.data.length > 0 && (
-          <div className="flex flex-col gap-1 border-t border-slate-100 pt-2">
-            <h3 className="text-[11px] font-medium text-slate-500">{t('welcome.history')}</h3>
-            <ul className="flex flex-col gap-1">
-              {history.data.map((entry) => (
-                <li key={entry.id} className="flex flex-wrap items-center gap-1.5" title={entry.error ?? undefined}>
-                  <Badge className={EMAIL_STATUS_STYLES[entry.status]}>{t(`welcome.status.${entry.status}`)}</Badge>
-                  <span className="tabular-nums text-slate-600">{dateTime.format(new Date(entry.sent_at))}</span>
-                  <span className="text-slate-500">{entry.locale}</span>
-                  {entry.status === 'captured' && (
-                    <Button variant="ghost" className="ml-auto" onClick={() => setPreviewId(entry.id)}>
-                      {t('welcome.preview')}
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <EmailHistory memberId={member.id} kind="welcome" previewId={previewId} onPreview={setPreviewId} />
       </div>
-      {previewId !== null && <EmailPreviewDialog logId={previewId} onClose={() => setPreviewId(null)} />}
     </Card>
-  )
-}
-
-/** Shows a captured (not sent) e-mail exactly as the recipient would see it. */
-function EmailPreviewDialog({ logId, onClose }: { logId: number; onClose: () => void }) {
-  const { t } = useTranslation()
-  const entry = useQuery({
-    queryKey: ['email-log-body', logId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('email_log')
-        .select('recipient, subject, body_html, body_text')
-        .eq('id', logId)
-        .single()
-      if (error) throw error
-      return data as { recipient: string; subject: string | null; body_html: string | null; body_text: string | null }
-    },
-  })
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="email-preview-title"
-        className="flex max-h-full w-full max-w-2xl flex-col gap-2 rounded-lg bg-white p-3 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <header className="flex items-start justify-between gap-2">
-          <div className="flex flex-col gap-0.5 text-xs">
-            <h2 id="email-preview-title" className="text-sm font-semibold">
-              {entry.data?.subject ?? t('welcome.title')}
-            </h2>
-            {entry.data && <span className="text-slate-500">{t('welcome.previewTo', { email: entry.data.recipient })}</span>}
-          </div>
-          <Button variant="ghost" onClick={onClose} aria-label={t('app.close')}>
-            ✕
-          </Button>
-        </header>
-        <Alert tone="info">{t('welcome.captureNotice')}</Alert>
-        {entry.isLoading && <p className="text-xs">{t('app.loading')}</p>}
-        {entry.error && <Alert tone="error">{t('app.error', { message: entry.error.message })}</Alert>}
-        {entry.data &&
-          (entry.data.body_html ? (
-            // Empty sandbox: no scripts, no same-origin access, no navigation.
-            <iframe
-              title={entry.data.subject ?? t('welcome.title')}
-              sandbox=""
-              srcDoc={entry.data.body_html}
-              className="h-[60vh] w-full rounded border border-slate-200"
-            />
-          ) : (
-            <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap rounded border border-slate-200 p-2 text-xs">
-              {entry.data.body_text}
-            </pre>
-          ))}
-      </div>
-    </div>
   )
 }

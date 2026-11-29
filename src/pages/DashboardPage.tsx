@@ -26,8 +26,19 @@ export function DashboardPage() {
     queryKey: ['dashboard'],
     queryFn: async () => {
       const head = { count: 'exact' as const, head: true }
-      const [pendingContacts, activeMembers, pendingPayment, issues, recordsThisMonth, unlinkedRecords, organizations] =
-        await Promise.all([
+      const fees = (state: string) => () => supabase.from('member_fee_overview').select('id', head).eq('fee_state', state)
+      const [
+        pendingContacts,
+        activeMembers,
+        pendingPayment,
+        issues,
+        recordsThisMonth,
+        unlinkedRecords,
+        organizations,
+        feesOverdue,
+        feesExpiring,
+        feesNeverPaid,
+      ] = await Promise.all([
           count(() => supabase.from('contacts').select('id', head).in('status', ['pending', 'contacted'])),
           count(() => supabase.from('members').select('id', head).in('status', ['active', 'exempt'])),
           count(() => supabase.from('members').select('id', head).eq('status', 'pending_payment')),
@@ -35,8 +46,22 @@ export function DashboardPage() {
           count(() => supabase.from('assistance_records').select('id', head).gte('occurred_on', monthStart())),
           count(() => supabase.from('assistance_records').select('id', head).is('member_id', null)),
           count(() => supabase.from('organizations').select('id', head)),
+          count(fees('overdue')),
+          count(fees('expiring')),
+          count(fees('never_paid')),
         ])
-      return { pendingContacts, activeMembers, pendingPayment, issues, recordsThisMonth, unlinkedRecords, organizations }
+      return {
+        pendingContacts,
+        activeMembers,
+        pendingPayment,
+        issues,
+        recordsThisMonth,
+        unlinkedRecords,
+        organizations,
+        feesOverdue,
+        feesExpiring,
+        feesNeverPaid,
+      }
     },
   })
   const s = stats.data
@@ -59,6 +84,17 @@ export function DashboardPage() {
         { label: t('enums.memberStatus.issue'), value: s?.issues, to: '/members?status=issue' },
       ],
       actions: [{ label: t('members.new'), to: '/members/new' }],
+    },
+    {
+      title: t('nav.fees'),
+      description: t('dashboard.feesDescription'),
+      to: '/fees',
+      stats: [
+        { label: t('fees.state.overdue'), value: s?.feesOverdue, to: '/fees?state=overdue' },
+        { label: t('fees.state.expiring'), value: s?.feesExpiring, to: '/fees?state=expiring' },
+        { label: t('fees.state.never_paid'), value: s?.feesNeverPaid, to: '/fees?state=never_paid' },
+      ],
+      actions: [],
     },
     {
       title: t('nav.assistance'),
@@ -85,7 +121,7 @@ export function DashboardPage() {
         <h1 className="text-lg font-semibold">{t('dashboard.title', { name: profile?.full_name ?? profile?.email })}</h1>
         <p className="text-xs text-slate-600">{association.legalName}</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-tour="dashboard-actions">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" data-tour="dashboard-actions">
         {sections.map((section) => (
           <article key={section.to} className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3">
             <div>

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Alert, Select } from '@/components/ui'
+import { Alert, Checkbox, Select } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
 import { APP_ROLES, type AppRole, type Profile } from '@/lib/types'
 
@@ -10,14 +10,14 @@ export function UsersPage() {
   const users = useQuery({
     queryKey: ['profiles'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('id, email, full_name, role, locale').order('created_at')
+      const { data, error } = await supabase.from('profiles').select('id, email, full_name, role, locale, can_manage_accounting').order('created_at')
       if (error) throw error
       return data as Profile[]
     },
   })
   const updateRole = useMutation({
-    mutationFn: async ({ id, role }: { id: string; role: AppRole }) => {
-      const { error } = await supabase.from('profiles').update({ role }).eq('id', id)
+    mutationFn: async ({ id, ...changes }: { id: string; role?: AppRole; can_manage_accounting?: boolean }) => {
+      const { error } = await supabase.from('profiles').update(changes).eq('id', id)
       if (error) throw error
     },
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['profiles'] }),
@@ -37,6 +37,9 @@ export function UsersPage() {
                 <th className="px-3 py-2">{t('users.email')}</th>
                 <th className="px-3 py-2">{t('users.name')}</th>
                 <th className="px-3 py-2">{t('users.role')}</th>
+                <th className="px-3 py-2" title={t('users.accountingHint')}>
+                  {t('users.accounting')}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -56,6 +59,18 @@ export function UsersPage() {
                         </option>
                       ))}
                     </Select>
+                  </td>
+                  <td className="px-3 py-2">
+                    {u.role === 'admin' ? (
+                      <span className="text-xs text-slate-500">{t('users.accountingAlways')}</span>
+                    ) : (
+                      <Checkbox
+                        label={t('users.accountingLabel')}
+                        checked={!!u.can_manage_accounting}
+                        disabled={u.role === 'pending'}
+                        onChange={(e) => updateRole.mutate({ id: u.id, can_manage_accounting: e.target.checked })}
+                      />
+                    )}
                   </td>
                 </tr>
               ))}

@@ -19,7 +19,9 @@
     "assistance": "Assistance",
     "knowledge": "Knowledge base",
     "settings": "Settings",
-    "reports": "Reports"
+    "reports": "Reports",
+    "fees": "Fees",
+    "privacyRequests": "Data requests"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -123,7 +125,11 @@
     "email": "E-mail",
     "name": "Name",
     "role": "Role",
-    "updated": "Role updated."
+    "updated": "Role updated.",
+    "accounting": "Accounting",
+    "accountingHint": "Can record payments, grant fee exemptions and send fee reminders. Everyone can view fees.",
+    "accountingLabel": "Manages accounting",
+    "accountingAlways": "Always (administrator)"
   },
   "enums": {
     "channel": {
@@ -198,6 +204,25 @@
       "partner_company": "Partner company",
       "supplier": "Supplier",
       "other": "Other"
+    },
+    "paymentMethod": {
+      "bank_transfer": "Bank transfer",
+      "bizum": "Bizum",
+      "cash": "Cash",
+      "other": "Other"
+    },
+    "gdprRequestKind": {
+      "access": "Access",
+      "rectification": "Rectification",
+      "erasure": "Erasure",
+      "restriction": "Restriction",
+      "portability": "Portability",
+      "objection": "Objection"
+    },
+    "gdprRequestStatus": {
+      "open": "Open",
+      "completed": "Completed",
+      "rejected": "Rejected"
     }
   },
   "common": {
@@ -243,7 +268,8 @@
     "open": "Open",
     "manageUsers": "Manage users and access levels",
     "manageCatalogs": "Manage tags, regions and referral bodies",
-    "reportsDescription": "Figures for the annual report, audits and grant applications."
+    "reportsDescription": "Figures for the annual report, audits and grant applications.",
+    "feesDescription": "Membership fees: who is up to date and who needs a reminder."
   },
   "family": {
     "title": "Family",
@@ -368,7 +394,9 @@
       "regions": "Regions",
       "specialZones": "Special zones",
       "referralBodies": "Referral bodies",
-      "association": "Association"
+      "association": "Association",
+      "privacy": "Privacy",
+      "audit": "Audit log"
     },
     "regions": {
       "title": "Regions",
@@ -451,21 +479,9 @@
     "noEmail": "No e-mail address: the welcome e-mail cannot be sent.",
     "lastSent": "Last sent on {{date}}.",
     "neverSent": "Not sent yet.",
-    "language": "Language",
     "send": "Send",
     "resend": "Send again",
-    "sent": "E-mail sent to {{email}}.",
-    "capturedAfterCreate": "Demo mode: the welcome e-mail was not sent, but you can preview it in the “Welcome e-mail” card.",
-    "captured": "Demo mode: nothing was sent to {{email}}. This is the e-mail the member would receive.",
-    "captureNotice": "Demo mode: this e-mail was not sent. It is shown exactly as the member would receive it.",
-    "history": "Recent e-mails",
-    "preview": "Preview",
-    "previewTo": "To: {{email}}",
-    "status": {
-      "sent": "Sent",
-      "failed": "Failed",
-      "captured": "Simulated"
-    }
+    "capturedAfterCreate": "Demo mode: the welcome e-mail was not sent, but you can preview it in the “Welcome e-mail” card."
   },
   "reports": {
     "title": "Reports",
@@ -587,6 +603,218 @@
     "help": {
       "title": "Need a reminder?",
       "body": "Press this button whenever you want to see this tour again."
+    },
+    "fees": {
+      "title": "Fees",
+      "body": "Who is up to date with the membership fee, payments, renewals and reminders."
+    },
+    "privacyRequests": {
+      "title": "Data requests",
+      "body": "Register of requests to access, correct or erase personal data, with their one-month deadline."
     }
+  },
+  "email": {
+    "title": "E-mail",
+    "language": "Language",
+    "history": "Recent e-mails",
+    "preview": "Preview",
+    "previewTo": "To: {{email}}",
+    "sent": "E-mail sent to {{email}}.",
+    "captured": "Demo mode: nothing was sent to {{email}}. This is the e-mail the member would receive.",
+    "captureNotice": "Demo mode: this e-mail was not sent. It is shown exactly as the member would receive it.",
+    "status": {
+      "sent": "Sent",
+      "failed": "Failed",
+      "captured": "Simulated"
+    }
+  },
+  "fees": {
+    "title": "Membership fees",
+    "pageTitle": "Membership fees",
+    "pageIntro": "Payments and renewals of every member. Select members to send them a renewal reminder.",
+    "readOnlyHint": "You can view the fees. Only users who manage accounting can record payments, grant exemptions and send reminders.",
+    "accountingOnly": "Only users who manage accounting can change this.",
+    "statusHint": "“Active” and “Pending payment” follow the recorded payments automatically.",
+    "statusHintNoAccounting": "“Active” and “Pending payment” follow the recorded payments automatically. Exemptions are managed by accounting.",
+    "recordPayment": "Record payment",
+    "savePayment": "Save payment",
+    "noPayments": "No payments recorded.",
+    "paidOn": "Paid on",
+    "amount": "Amount",
+    "method": "Method",
+    "period": "Period",
+    "periodStart": "Valid from",
+    "periodEnd": "Valid until",
+    "periodHint_one": "Default: {{count}} month.",
+    "periodHint_other": "Default: {{count}} months.",
+    "receipt": "Receipt",
+    "receiptHint": "PDF or image, up to 5 MB. Only restricted users and accounting can open it.",
+    "receiptTooLarge": "The receipt is larger than 5 MB.",
+    "receiptRestricted": "A receipt is attached; it can only be opened by restricted users and accounting.",
+    "openReceipt": "Open",
+    "attached": "Attached",
+    "validated": "Validated",
+    "markValidated": "Payment checked",
+    "notes": "Notes",
+    "paidUntil": "Paid until {{date}}",
+    "expiredOn": "Expired on {{date}}",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "stateLabel": "Fee status",
+    "paidUntilLabel": "Paid until",
+    "lastPayment": "Last payment",
+    "lastReminder": "Last reminder",
+    "state": {
+      "current": "Up to date",
+      "expiring": "Expiring soon",
+      "overdue": "Overdue",
+      "never_paid": "No payment yet",
+      "exempt": "Exempt",
+      "left": "Left"
+    },
+    "filterAttention": "Needs attention",
+    "filterAll": "All members",
+    "empty": "No members match these filters.",
+    "tiles": {
+      "current": "Up to date",
+      "expiring": "Expiring soon",
+      "overdue": "Overdue",
+      "neverPaid": "No payment yet",
+      "income": "Income {{year}}",
+      "payments_one": "{{count}} payment",
+      "payments_other": "{{count}} payments"
+    },
+    "incomeChart": "Income per month, {{year}}",
+    "reminderTitle": "Renewal reminder",
+    "reminderNoEmail": "No e-mail address: the reminder cannot be sent.",
+    "sendReminder": "Send reminder",
+    "sendReminders_one": "Send reminder to {{count}} member",
+    "sendReminders_other": "Send reminders to {{count}} members",
+    "selectPage": "Select all on this page",
+    "selectMember": "Select {{name}}",
+    "sendingProgress": "Sending reminders… {{done}} of {{total}}",
+    "remindersSent_one": "{{count}} reminder sent.",
+    "remindersSent_other": "{{count}} reminders sent.",
+    "remindersCaptured_one": "Demo mode: {{count}} reminder simulated (nothing was sent). Open a member to preview it.",
+    "remindersCaptured_other": "Demo mode: {{count}} reminders simulated (nothing was sent). Open a member to preview them."
+  },
+  "duplicates": {
+    "title": "Possible duplicates",
+    "intro": "Members that may be the same family, found by ID document, e-mail, phone or a very similar name. Merge them or mark them as different people.",
+    "warningTitle": "This person may already be registered:",
+    "memberLabel": "Member no. {{number}}",
+    "contactLabel": "Contact no. {{number}}",
+    "reason": {
+      "flagged": "Flagged",
+      "document": "Same ID document",
+      "email": "Same e-mail",
+      "phone": "Same phone",
+      "name": "Similar name"
+    },
+    "markAsDuplicate": "Flag as duplicate",
+    "issueReason": "Possible duplicate of member no. {{number}}",
+    "flagged": "This member is flagged as a possible duplicate.",
+    "review": "Review duplicates",
+    "matchedBy": "Matched by:",
+    "keepThis": "Keep this record",
+    "merge": "Merge into no. {{number}}",
+    "mergeWarning": "Member {{remove}} will be merged into {{keep}}: payments, family, assistance records and contacts move to {{keep}}, empty fields are filled in and {{remove}} is deleted. This cannot be undone.",
+    "confirmMerge": "Merge",
+    "dismiss": "Not the same family",
+    "mergeRestricted": "Merging requires restricted access. You can mark pairs as different families.",
+    "none": "No possible duplicates."
+  },
+  "gdpr": {
+    "cardTitle": "Data protection",
+    "consentGiven": "Privacy notice accepted on {{date}} (version {{version}}).",
+    "noConsent": "No record of acceptance of the privacy notice.",
+    "export": "Export personal data",
+    "exportHint": "Right of access and portability: a JSON file with all the data stored about this person.",
+    "exportRestricted": "Exporting personal data requires restricted access.",
+    "erase": "Erase personal data",
+    "eraseMemberWarning": "Right to erasure: names, contact details, confidential data, family, contacts and e-mails are deleted, also from the audit log. Payments are kept anonymously for accounting. This cannot be undone.",
+    "eraseContactWarning": "Right to erasure: the contact and its message are deleted, also from the audit log. Linked assistance records are kept anonymously for statistics. This cannot be undone.",
+    "typeNumber": "Type {{number}} to confirm",
+    "confirmErase": "Erase permanently",
+    "erased": "The personal data has been erased.",
+    "alreadyErased": "The personal data of this member has been erased (GDPR).",
+    "contactLinkedToMember": "This contact became a member: erase the member's data instead.",
+    "requestsTitle": "Data protection requests",
+    "requestsIntro": "Register of requests to exercise data protection rights. They must be answered within one month.",
+    "newRequest": "New request",
+    "kind": "Right",
+    "subject": "Data subject",
+    "subjectHint": "How the person was identified (e.g. name and phone). Replaced by the member number when completed.",
+    "receivedOn": "Received on",
+    "dueOn": "Answer by",
+    "status": "Status",
+    "channel": "Channel",
+    "notes": "Notes",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "overdueBy_one": "{{count}} day late",
+    "overdueBy_other": "{{count}} days late",
+    "markCompleted": "Completed",
+    "markRejected": "Rejected",
+    "noRequests": "No requests."
+  },
+  "privacySettings": {
+    "title": "Privacy and data protection",
+    "noticeTitle": "Privacy notice",
+    "noticeHint": "Public text shown at /privacy and linked from the footer. Plain text; leave a blank line between paragraphs.",
+    "viewPublic": "View public page",
+    "version": "Version",
+    "versionHint": "Change it when the text changes: members accepting from then on are recorded with the new version.",
+    "notPublished": "The association has not published its privacy notice yet.",
+    "retentionTitle": "Retention",
+    "contactMonths": "Contacts that did not join: erase after (months)",
+    "memberYears": "Members who left: anonymise after (years)",
+    "memberYearsHint": "Payments are kept anonymously. Empty: never.",
+    "emptyDisables": "Empty: never.",
+    "signUpTitle": "Sign-up",
+    "allowedDomains": "Allowed e-mail domains",
+    "allowedDomainsHint": "Comma separated. When set, only addresses from these domains can create an account. Empty: anyone (an administrator still has to approve them).",
+    "feesTitle": "Fee reminders",
+    "reminderDays": "Days before expiry considered “expiring soon”",
+    "reminderDaysHint": "Members whose fee expires within this many days appear as “Expiring soon”.",
+    "candidatesTitle": "Past the retention period",
+    "candidatesIntro": "Records that the retention policy says should no longer be kept. Applying the policy erases contacts and anonymises members.",
+    "noCandidates": "Nothing is past the retention period.",
+    "type": "Type",
+    "since": "Since",
+    "memberLeft": "Former member",
+    "contactNotConverted": "Contact",
+    "apply_one": "Apply the policy to {{count}} record",
+    "apply_other": "Apply the policy to {{count}} records",
+    "applyWarning_one": "{{count}} record will be erased or anonymised. This cannot be undone.",
+    "applyWarning_other": "{{count}} records will be erased or anonymised. This cannot be undone.",
+    "confirmApply": "Apply now",
+    "applied": "Done: {{contacts}} contacts erased and {{members}} members anonymised."
+  },
+  "audit": {
+    "title": "Audit log",
+    "intro": "Every change to the data: who, when and what. Personal data erased under the GDPR is also removed from this log.",
+    "table": "Table",
+    "allTables": "All tables",
+    "action": "Action",
+    "allActions": "All actions",
+    "actions": {
+      "INSERT": "Created",
+      "UPDATE": "Changed",
+      "DELETE": "Deleted"
+    },
+    "user": "User",
+    "allUsers": "All users",
+    "system": "System",
+    "from": "From",
+    "to": "To",
+    "recordId": "Record ID",
+    "filterRecord": "Show the history of this record",
+    "when": "When",
+    "changes": "Fields",
+    "details": "Details",
+    "hide": "Hide",
+    "redacted": "Personal data erased (GDPR)",
+    "empty": "No entries."
   }
 }

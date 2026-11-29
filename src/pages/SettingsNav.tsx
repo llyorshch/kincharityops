@@ -13,6 +13,8 @@ export function SettingsNav() {
     { to: '/settings/regions', label: t('catalogs.tabs.regions') },
     { to: '/settings/special-zones', label: t('catalogs.tabs.specialZones') },
     { to: '/settings/referral-bodies', label: t('catalogs.tabs.referralBodies') },
+    { to: '/settings/privacy', label: t('catalogs.tabs.privacy') },
+    { to: '/settings/audit', label: t('catalogs.tabs.audit') },
   ]
   return (
     <nav className="flex flex-wrap gap-1 border-b border-slate-200" aria-label={t('nav.settings')}>

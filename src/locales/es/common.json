@@ -19,7 +19,9 @@
     "assistance": "Atenciones",
     "knowledge": "Base de conocimiento",
     "settings": "Ajustes",
-    "reports": "Informes"
+    "reports": "Informes",
+    "fees": "Cuotas",
+    "privacyRequests": "Solicitudes RGPD"
   },
   "auth": {
     "signInTitle": "Iniciar sesión",
@@ -123,7 +125,11 @@
     "email": "Correo electrónico",
     "name": "Nombre",
     "role": "Rol",
-    "updated": "Rol actualizado."
+    "updated": "Rol actualizado.",
+    "accounting": "Contabilidad",
+    "accountingHint": "Puede registrar pagos, conceder exenciones de cuota y enviar recordatorios. Todos pueden consultar las cuotas.",
+    "accountingLabel": "Gestiona la contabilidad",
+    "accountingAlways": "Siempre (administrador)"
   },
   "enums": {
     "channel": {
@@ -198,6 +204,25 @@
       "partner_company": "Empresa colaboradora",
       "supplier": "Proveedor",
       "other": "Otro"
+    },
+    "paymentMethod": {
+      "bank_transfer": "Transferencia",
+      "bizum": "Bizum",
+      "cash": "Efectivo",
+      "other": "Otra"
+    },
+    "gdprRequestKind": {
+      "access": "Acceso",
+      "rectification": "Rectificación",
+      "erasure": "Supresión",
+      "restriction": "Limitación",
+      "portability": "Portabilidad",
+      "objection": "Oposición"
+    },
+    "gdprRequestStatus": {
+      "open": "Abierta",
+      "completed": "Atendida",
+      "rejected": "Denegada"
     }
   },
   "common": {
@@ -243,7 +268,8 @@
     "open": "Abrir",
     "manageUsers": "Gestionar usuarios y niveles de acceso",
     "manageCatalogs": "Gestionar etiquetas, zonas y organismos de derivación",
-    "reportsDescription": "Cifras para la memoria anual, auditorías y subvenciones."
+    "reportsDescription": "Cifras para la memoria anual, auditorías y subvenciones.",
+    "feesDescription": "Cuotas de asociado: quién está al corriente y a quién hay que recordárselo."
   },
   "family": {
     "title": "Familia",
@@ -368,7 +394,9 @@
       "regions": "Zonas",
       "specialZones": "Zonas especiales",
       "referralBodies": "Organismos de derivación",
-      "association": "Asociación"
+      "association": "Asociación",
+      "privacy": "Privacidad",
+      "audit": "Registro de auditoría"
     },
     "regions": {
       "title": "Zonas",
@@ -451,21 +479,9 @@
     "noEmail": "Sin correo electrónico: no se puede enviar el correo de bienvenida.",
     "lastSent": "Último envío: {{date}}.",
     "neverSent": "Todavía no se ha enviado.",
-    "language": "Idioma",
     "send": "Enviar",
     "resend": "Volver a enviar",
-    "sent": "Correo enviado a {{email}}.",
-    "capturedAfterCreate": "Modo demo: el correo de bienvenida no se ha enviado, pero puedes ver cómo sería en la tarjeta «Correo de bienvenida».",
-    "captured": "Modo demo: no se ha enviado nada a {{email}}. Este es el correo que recibiría el asociado.",
-    "captureNotice": "Modo demo: este correo no se ha enviado. Se muestra tal como lo recibiría el asociado.",
-    "history": "Últimos correos",
-    "preview": "Ver",
-    "previewTo": "Para: {{email}}",
-    "status": {
-      "sent": "Enviado",
-      "failed": "Error",
-      "captured": "Simulado"
-    }
+    "capturedAfterCreate": "Modo demo: el correo de bienvenida no se ha enviado, pero puedes ver cómo sería en la tarjeta «Correo de bienvenida»."
   },
   "reports": {
     "title": "Informes",
@@ -587,6 +603,218 @@
     "help": {
       "title": "¿Necesitas recordarlo?",
       "body": "Pulsa este botón siempre que quieras volver a ver este recorrido."
+    },
+    "fees": {
+      "title": "Cuotas",
+      "body": "Quién está al corriente de la cuota, los pagos, las renovaciones y los recordatorios."
+    },
+    "privacyRequests": {
+      "title": "Solicitudes RGPD",
+      "body": "Registro de las solicitudes de acceso, rectificación o supresión de datos, con su plazo de un mes."
     }
+  },
+  "email": {
+    "title": "Correo",
+    "language": "Idioma",
+    "history": "Últimos correos",
+    "preview": "Ver",
+    "previewTo": "Para: {{email}}",
+    "sent": "Correo enviado a {{email}}.",
+    "captured": "Modo demo: no se ha enviado nada a {{email}}. Este es el correo que recibiría el asociado.",
+    "captureNotice": "Modo demo: este correo no se ha enviado. Se muestra tal como lo recibiría el asociado.",
+    "status": {
+      "sent": "Enviado",
+      "failed": "Error",
+      "captured": "Simulado"
+    }
+  },
+  "fees": {
+    "title": "Cuotas",
+    "pageTitle": "Cuotas",
+    "pageIntro": "Pagos y renovaciones de todos los asociados. Selecciona asociados para enviarles un recordatorio de renovación.",
+    "readOnlyHint": "Puedes consultar las cuotas. Solo los usuarios que gestionan la contabilidad pueden registrar pagos, conceder exenciones y enviar recordatorios.",
+    "accountingOnly": "Solo los usuarios que gestionan la contabilidad pueden cambiar esto.",
+    "statusHint": "«Activo» y «Pendiente de pago» se actualizan solos según los pagos registrados.",
+    "statusHintNoAccounting": "«Activo» y «Pendiente de pago» se actualizan solos según los pagos registrados. Las exenciones las gestiona contabilidad.",
+    "recordPayment": "Registrar pago",
+    "savePayment": "Guardar pago",
+    "noPayments": "No hay pagos registrados.",
+    "paidOn": "Fecha de pago",
+    "amount": "Importe",
+    "method": "Forma de pago",
+    "period": "Periodo",
+    "periodStart": "Válida desde",
+    "periodEnd": "Válida hasta",
+    "periodHint_one": "Por defecto: {{count}} mes.",
+    "periodHint_other": "Por defecto: {{count}} meses.",
+    "receipt": "Justificante",
+    "receiptHint": "PDF o imagen, hasta 5 MB. Solo pueden abrirlo los usuarios restringidos y contabilidad.",
+    "receiptTooLarge": "El justificante ocupa más de 5 MB.",
+    "receiptRestricted": "Hay un justificante adjunto; solo pueden abrirlo los usuarios restringidos y contabilidad.",
+    "openReceipt": "Abrir",
+    "attached": "Adjunto",
+    "validated": "Validado",
+    "markValidated": "Pago comprobado",
+    "notes": "Notas",
+    "paidUntil": "Al corriente hasta el {{date}}",
+    "expiredOn": "Vencida el {{date}}",
+    "daysLeft_one": "Queda {{count}} día",
+    "daysLeft_other": "Quedan {{count}} días",
+    "stateLabel": "Situación de la cuota",
+    "paidUntilLabel": "Pagada hasta",
+    "lastPayment": "Último pago",
+    "lastReminder": "Último recordatorio",
+    "state": {
+      "current": "Al corriente",
+      "expiring": "Vence pronto",
+      "overdue": "Vencida",
+      "never_paid": "Sin pagos",
+      "exempt": "Exento",
+      "left": "Baja"
+    },
+    "filterAttention": "Requieren atención",
+    "filterAll": "Todos los asociados",
+    "empty": "Ningún asociado coincide con estos filtros.",
+    "tiles": {
+      "current": "Al corriente",
+      "expiring": "Vencen pronto",
+      "overdue": "Vencidas",
+      "neverPaid": "Sin pagos",
+      "income": "Ingresos {{year}}",
+      "payments_one": "{{count}} pago",
+      "payments_other": "{{count}} pagos"
+    },
+    "incomeChart": "Ingresos por mes, {{year}}",
+    "reminderTitle": "Recordatorio de renovación",
+    "reminderNoEmail": "Sin correo electrónico: no se puede enviar el recordatorio.",
+    "sendReminder": "Enviar recordatorio",
+    "sendReminders_one": "Enviar recordatorio a {{count}} asociado",
+    "sendReminders_other": "Enviar recordatorio a {{count}} asociados",
+    "selectPage": "Seleccionar todos los de esta página",
+    "selectMember": "Seleccionar a {{name}}",
+    "sendingProgress": "Enviando recordatorios… {{done}} de {{total}}",
+    "remindersSent_one": "{{count}} recordatorio enviado.",
+    "remindersSent_other": "{{count}} recordatorios enviados.",
+    "remindersCaptured_one": "Modo demo: {{count}} recordatorio simulado (no se ha enviado nada). Abre un asociado para verlo.",
+    "remindersCaptured_other": "Modo demo: {{count}} recordatorios simulados (no se ha enviado nada). Abre un asociado para verlos."
+  },
+  "duplicates": {
+    "title": "Posibles duplicados",
+    "intro": "Asociados que podrían ser la misma familia, detectados por documento, correo, teléfono o un nombre muy parecido. Fusiónalos o márcalos como familias distintas.",
+    "warningTitle": "Esta persona podría estar ya registrada:",
+    "memberLabel": "Asociado nº {{number}}",
+    "contactLabel": "Contacto nº {{number}}",
+    "reason": {
+      "flagged": "Marcado",
+      "document": "Mismo documento",
+      "email": "Mismo correo",
+      "phone": "Mismo teléfono",
+      "name": "Nombre parecido"
+    },
+    "markAsDuplicate": "Marcar como duplicado",
+    "issueReason": "Posible duplicado del asociado nº {{number}}",
+    "flagged": "Este asociado está marcado como posible duplicado.",
+    "review": "Revisar duplicados",
+    "matchedBy": "Coinciden en:",
+    "keepThis": "Conservar este registro",
+    "merge": "Fusionar en el nº {{number}}",
+    "mergeWarning": "El asociado {{remove}} se fusionará en {{keep}}: los pagos, la familia, las atenciones y los contactos pasan a {{keep}}, se completan los campos vacíos y {{remove}} se elimina. No se puede deshacer.",
+    "confirmMerge": "Fusionar",
+    "dismiss": "No es la misma familia",
+    "mergeRestricted": "Para fusionar hace falta acceso restringido. Puedes marcar parejas como familias distintas.",
+    "none": "No hay posibles duplicados."
+  },
+  "gdpr": {
+    "cardTitle": "Protección de datos",
+    "consentGiven": "Aceptó la política de privacidad el {{date}} (versión {{version}}).",
+    "noConsent": "No consta la aceptación de la política de privacidad.",
+    "export": "Exportar datos personales",
+    "exportHint": "Derecho de acceso y portabilidad: un fichero JSON con todos los datos guardados de esta persona.",
+    "exportRestricted": "Para exportar datos personales hace falta acceso restringido.",
+    "erase": "Suprimir datos personales",
+    "eraseMemberWarning": "Derecho de supresión: se borran nombre, datos de contacto, datos confidenciales, familia, contactos y correos, también del registro de auditoría. Los pagos se conservan de forma anónima por obligación contable. No se puede deshacer.",
+    "eraseContactWarning": "Derecho de supresión: se borran el contacto y su mensaje, también del registro de auditoría. Las atenciones vinculadas se conservan de forma anónima para estadísticas. No se puede deshacer.",
+    "typeNumber": "Escribe {{number}} para confirmar",
+    "confirmErase": "Suprimir definitivamente",
+    "erased": "Se han suprimido los datos personales.",
+    "alreadyErased": "Los datos personales de este asociado se han suprimido (RGPD).",
+    "contactLinkedToMember": "Este contacto se convirtió en asociado: suprime los datos del asociado.",
+    "requestsTitle": "Solicitudes de protección de datos",
+    "requestsIntro": "Registro de las solicitudes de ejercicio de derechos. Hay que responderlas en el plazo de un mes.",
+    "newRequest": "Nueva solicitud",
+    "kind": "Derecho",
+    "subject": "Interesado",
+    "subjectHint": "Cómo se identificó la persona (p. ej. nombre y teléfono). Se sustituye por el número de asociado al completarla.",
+    "receivedOn": "Recibida el",
+    "dueOn": "Responder antes del",
+    "status": "Estado",
+    "channel": "Canal",
+    "notes": "Notas",
+    "daysLeft_one": "Queda {{count}} día",
+    "daysLeft_other": "Quedan {{count}} días",
+    "overdueBy_one": "{{count}} día de retraso",
+    "overdueBy_other": "{{count}} días de retraso",
+    "markCompleted": "Atendida",
+    "markRejected": "Denegada",
+    "noRequests": "No hay solicitudes."
+  },
+  "privacySettings": {
+    "title": "Privacidad y protección de datos",
+    "noticeTitle": "Política de privacidad",
+    "noticeHint": "Texto público que se muestra en /privacy y se enlaza desde el pie. Texto plano; deja una línea en blanco entre párrafos.",
+    "viewPublic": "Ver la página pública",
+    "version": "Versión",
+    "versionHint": "Cámbiala cuando cambie el texto: los asociados que acepten a partir de entonces quedan registrados con la nueva versión.",
+    "notPublished": "La asociación todavía no ha publicado su política de privacidad.",
+    "retentionTitle": "Conservación",
+    "contactMonths": "Contactos que no se asociaron: suprimir a los (meses)",
+    "memberYears": "Asociados dados de baja: anonimizar a los (años)",
+    "memberYearsHint": "Los pagos se conservan de forma anónima. Vacío: nunca.",
+    "emptyDisables": "Vacío: nunca.",
+    "signUpTitle": "Registro de usuarios",
+    "allowedDomains": "Dominios de correo permitidos",
+    "allowedDomainsHint": "Separados por comas. Si se indican, solo las direcciones de estos dominios pueden crear una cuenta. Vacío: cualquiera (un administrador tiene que aprobarla igualmente).",
+    "feesTitle": "Recordatorios de cuota",
+    "reminderDays": "Días antes del vencimiento para considerarla «vence pronto»",
+    "reminderDaysHint": "Los asociados cuya cuota vence dentro de este plazo aparecen como «Vence pronto».",
+    "candidatesTitle": "Fuera del plazo de conservación",
+    "candidatesIntro": "Registros que, según la política de conservación, ya no se deben guardar. Al aplicarla se suprimen los contactos y se anonimizan los asociados.",
+    "noCandidates": "No hay nada fuera del plazo de conservación.",
+    "type": "Tipo",
+    "since": "Desde",
+    "memberLeft": "Antiguo asociado",
+    "contactNotConverted": "Contacto",
+    "apply_one": "Aplicar la política a {{count}} registro",
+    "apply_other": "Aplicar la política a {{count}} registros",
+    "applyWarning_one": "Se suprimirá o anonimizará {{count}} registro. No se puede deshacer.",
+    "applyWarning_other": "Se suprimirán o anonimizarán {{count}} registros. No se puede deshacer.",
+    "confirmApply": "Aplicar ahora",
+    "applied": "Hecho: {{contacts}} contactos suprimidos y {{members}} asociados anonimizados."
+  },
+  "audit": {
+    "title": "Registro de auditoría",
+    "intro": "Cada cambio en los datos: quién, cuándo y qué. Los datos personales suprimidos por el RGPD también se eliminan de este registro.",
+    "table": "Tabla",
+    "allTables": "Todas las tablas",
+    "action": "Acción",
+    "allActions": "Todas las acciones",
+    "actions": {
+      "INSERT": "Alta",
+      "UPDATE": "Cambio",
+      "DELETE": "Borrado"
+    },
+    "user": "Usuario",
+    "allUsers": "Todos los usuarios",
+    "system": "Sistema",
+    "from": "Desde",
+    "to": "Hasta",
+    "recordId": "ID del registro",
+    "filterRecord": "Ver el historial de este registro",
+    "when": "Cuándo",
+    "changes": "Campos",
+    "details": "Detalle",
+    "hide": "Ocultar",
+    "redacted": "Datos personales suprimidos (RGPD)",
+    "empty": "No hay entradas."
   }
 }

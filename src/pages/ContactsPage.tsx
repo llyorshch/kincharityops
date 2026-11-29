@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Alert, Badge, Button, Card, Checkbox, Field, Input, PageHeader, Select, Table, Td, Textarea, Toolbar } from '@/components/ui'
 import { searchTerm, useFormatters } from '@/lib/format'
+import { DuplicateWarning } from '@/components/DuplicateWarning'
 import { trySendWelcomeEmail, type WelcomeOutcome } from '@/lib/email'
 import { Pagination, usePagination } from '@/lib/pagination'
 import { supabase } from '@/lib/supabase'
@@ -21,7 +22,11 @@ export function ContactsPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [notice, setNotice] = useState<string | null>(
-    (location.state as { deleted?: boolean } | null)?.deleted ? t('contacts.deleted') : null,
+    (location.state as { deleted?: boolean } | null)?.deleted
+      ? t('contacts.deleted')
+      : (location.state as { erased?: boolean } | null)?.erased
+        ? t('gdpr.erased')
+        : null,
   )
   const pager = usePagination()
   const term = useDebounced(searchTerm(search))
@@ -257,6 +262,9 @@ function NewContactForm({ onDone, onCancel }: { onDone: () => void; onCancel: ()
           <Input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         </Field>
         <div />
+        <div className="sm:col-span-4">
+          <DuplicateWarning name={form.full_name} email={form.email} phone={form.phone} />
+        </div>
         <Field label={t('contacts.message')} hint={t('common.privateHint')} className="sm:col-span-4">
           <Textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
         </Field>
@@ -331,6 +339,14 @@ function ConvertForm({
         <Field label={t('members.lastName')} className="sm:col-span-2">
           <Input required value={last} onChange={(e) => setLast(e.target.value)} />
         </Field>
+        <div className="sm:col-span-4">
+          <DuplicateWarning
+            name={`${first} ${last}`}
+            email={contact.email}
+            phone={contact.phone}
+            excludeContactId={contact.id}
+          />
+        </div>
         <div className="sm:col-span-4">
           <Checkbox
             label={contact.email ? t('welcome.sendOnCreate') : t('welcome.noEmail')}

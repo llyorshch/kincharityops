@@ -19,7 +19,9 @@
     "assistance": "Atencions",
     "knowledge": "Base de coneixement",
     "settings": "Ajustos",
-    "reports": "Informes"
+    "reports": "Informes",
+    "fees": "Quotes",
+    "privacyRequests": "Sol·licituds RGPD"
   },
   "auth": {
     "signInTitle": "Iniciar la sessió",
@@ -123,7 +125,11 @@
     "email": "Correu electrònic",
     "name": "Nom",
     "role": "Rol",
-    "updated": "Rol actualitzat."
+    "updated": "Rol actualitzat.",
+    "accounting": "Comptabilitat",
+    "accountingHint": "Pot registrar pagaments, concedir exempcions de quota i enviar recordatoris. Tothom pot consultar les quotes.",
+    "accountingLabel": "Gestiona la comptabilitat",
+    "accountingAlways": "Sempre (administrador)"
   },
   "enums": {
     "channel": {
@@ -198,6 +204,25 @@
       "partner_company": "Empresa col·laboradora",
       "supplier": "Proveïdor",
       "other": "Altre"
+    },
+    "paymentMethod": {
+      "bank_transfer": "Transferència",
+      "bizum": "Bizum",
+      "cash": "Efectiu",
+      "other": "Altra"
+    },
+    "gdprRequestKind": {
+      "access": "Accés",
+      "rectification": "Rectificació",
+      "erasure": "Supressió",
+      "restriction": "Limitació",
+      "portability": "Portabilitat",
+      "objection": "Oposició"
+    },
+    "gdprRequestStatus": {
+      "open": "Oberta",
+      "completed": "Atesa",
+      "rejected": "Denegada"
     }
   },
   "common": {
@@ -243,7 +268,8 @@
     "open": "Obrir",
     "manageUsers": "Gestionar usuaris i nivells d'accés",
     "manageCatalogs": "Gestionar etiquetes, zones i organismes de derivació",
-    "reportsDescription": "Xifres per a la memòria anual, auditories i subvencions."
+    "reportsDescription": "Xifres per a la memòria anual, auditories i subvencions.",
+    "feesDescription": "Quotes d'associat: qui està al corrent i a qui cal recordar-li-ho."
   },
   "family": {
     "title": "Família",
@@ -368,7 +394,9 @@
       "regions": "Zones",
       "specialZones": "Zones especials",
       "referralBodies": "Organismes de derivació",
-      "association": "Associació"
+      "association": "Associació",
+      "privacy": "Privacitat",
+      "audit": "Registre d'auditoria"
     },
     "regions": {
       "title": "Zones",
@@ -451,21 +479,9 @@
     "noEmail": "Sense correu electrònic: no es pot enviar el correu de benvinguda.",
     "lastSent": "Últim enviament: {{date}}.",
     "neverSent": "Encara no s'ha enviat.",
-    "language": "Idioma",
     "send": "Enviar",
     "resend": "Tornar a enviar",
-    "sent": "Correu enviat a {{email}}.",
-    "capturedAfterCreate": "Mode demo: el correu de benvinguda no s’ha enviat, però pots veure com seria en la targeta «Correu de benvinguda».",
-    "captured": "Mode demo: no s’ha enviat res a {{email}}. Este és el correu que rebria el soci.",
-    "captureNotice": "Mode demo: este correu no s’ha enviat. Es mostra tal com el rebria el soci.",
-    "history": "Últims correus",
-    "preview": "Vore",
-    "previewTo": "Per a: {{email}}",
-    "status": {
-      "sent": "Enviat",
-      "failed": "Error",
-      "captured": "Simulat"
-    }
+    "capturedAfterCreate": "Mode demo: el correu de benvinguda no s’ha enviat, però pots veure com seria en la targeta «Correu de benvinguda»."
   },
   "reports": {
     "title": "Informes",
@@ -587,6 +603,218 @@
     "help": {
       "title": "Necessites recordar-ho?",
       "body": "Prem este botó sempre que vulgues tornar a vore este recorregut."
+    },
+    "fees": {
+      "title": "Quotes",
+      "body": "Qui està al corrent de la quota, els pagaments, les renovacions i els recordatoris."
+    },
+    "privacyRequests": {
+      "title": "Sol·licituds RGPD",
+      "body": "Registre de les sol·licituds d'accés, rectificació o supressió de dades, amb el seu termini d'un mes."
     }
+  },
+  "email": {
+    "title": "Correu",
+    "language": "Idioma",
+    "history": "Últims correus",
+    "preview": "Vore",
+    "previewTo": "Per a: {{email}}",
+    "sent": "Correu enviat a {{email}}.",
+    "captured": "Mode demo: no s'ha enviat res a {{email}}. Este és el correu que rebria el soci.",
+    "captureNotice": "Mode demo: este correu no s'ha enviat. Es mostra tal com el rebria el soci.",
+    "status": {
+      "sent": "Enviat",
+      "failed": "Error",
+      "captured": "Simulat"
+    }
+  },
+  "fees": {
+    "title": "Quotes",
+    "pageTitle": "Quotes",
+    "pageIntro": "Pagaments i renovacions de tots els associats. Selecciona associats per a enviar-los un recordatori de renovació.",
+    "readOnlyHint": "Pots consultar les quotes. Només els usuaris que gestionen la comptabilitat poden registrar pagaments, concedir exempcions i enviar recordatoris.",
+    "accountingOnly": "Només els usuaris que gestionen la comptabilitat poden canviar açò.",
+    "statusHint": "«Actiu» i «Pendent de pagament» s'actualitzen sols segons els pagaments registrats.",
+    "statusHintNoAccounting": "«Actiu» i «Pendent de pagament» s'actualitzen sols segons els pagaments registrats. Les exempcions les gestiona comptabilitat.",
+    "recordPayment": "Registrar pagament",
+    "savePayment": "Guardar pagament",
+    "noPayments": "No hi ha pagaments registrats.",
+    "paidOn": "Data de pagament",
+    "amount": "Import",
+    "method": "Forma de pagament",
+    "period": "Període",
+    "periodStart": "Vàlida des de",
+    "periodEnd": "Vàlida fins a",
+    "periodHint_one": "Per defecte: {{count}} mes.",
+    "periodHint_other": "Per defecte: {{count}} mesos.",
+    "receipt": "Justificant",
+    "receiptHint": "PDF o imatge, fins a 5 MB. Només el poden obrir els usuaris restringits i comptabilitat.",
+    "receiptTooLarge": "El justificant ocupa més de 5 MB.",
+    "receiptRestricted": "Hi ha un justificant adjunt; només el poden obrir els usuaris restringits i comptabilitat.",
+    "openReceipt": "Obrir",
+    "attached": "Adjunt",
+    "validated": "Validat",
+    "markValidated": "Pagament comprovat",
+    "notes": "Notes",
+    "paidUntil": "Al corrent fins al {{date}}",
+    "expiredOn": "Vençuda el {{date}}",
+    "daysLeft_one": "Queda {{count}} dia",
+    "daysLeft_other": "Queden {{count}} dies",
+    "stateLabel": "Situació de la quota",
+    "paidUntilLabel": "Pagada fins a",
+    "lastPayment": "Últim pagament",
+    "lastReminder": "Últim recordatori",
+    "state": {
+      "current": "Al corrent",
+      "expiring": "Venç prompte",
+      "overdue": "Vençuda",
+      "never_paid": "Sense pagaments",
+      "exempt": "Exempt",
+      "left": "Baixa"
+    },
+    "filterAttention": "Requerixen atenció",
+    "filterAll": "Tots els associats",
+    "empty": "Cap associat coincidix amb estos filtres.",
+    "tiles": {
+      "current": "Al corrent",
+      "expiring": "Vencen prompte",
+      "overdue": "Vençudes",
+      "neverPaid": "Sense pagaments",
+      "income": "Ingressos {{year}}",
+      "payments_one": "{{count}} pagament",
+      "payments_other": "{{count}} pagaments"
+    },
+    "incomeChart": "Ingressos per mes, {{year}}",
+    "reminderTitle": "Recordatori de renovació",
+    "reminderNoEmail": "Sense correu electrònic: no es pot enviar el recordatori.",
+    "sendReminder": "Enviar recordatori",
+    "sendReminders_one": "Enviar recordatori a {{count}} associat",
+    "sendReminders_other": "Enviar recordatori a {{count}} associats",
+    "selectPage": "Seleccionar tots els d'esta pàgina",
+    "selectMember": "Seleccionar {{name}}",
+    "sendingProgress": "Enviant recordatoris… {{done}} de {{total}}",
+    "remindersSent_one": "{{count}} recordatori enviat.",
+    "remindersSent_other": "{{count}} recordatoris enviats.",
+    "remindersCaptured_one": "Mode demo: {{count}} recordatori simulat (no s'ha enviat res). Obri un associat per a vore'l.",
+    "remindersCaptured_other": "Mode demo: {{count}} recordatoris simulats (no s'ha enviat res). Obri un associat per a vore'ls."
+  },
+  "duplicates": {
+    "title": "Possibles duplicats",
+    "intro": "Associats que podrien ser la mateixa família, detectats per document, correu, telèfon o un nom molt semblant. Fusiona'ls o marca'ls com a famílies distintes.",
+    "warningTitle": "Esta persona podria estar ja registrada:",
+    "memberLabel": "Associat núm. {{number}}",
+    "contactLabel": "Contacte núm. {{number}}",
+    "reason": {
+      "flagged": "Marcat",
+      "document": "Mateix document",
+      "email": "Mateix correu",
+      "phone": "Mateix telèfon",
+      "name": "Nom semblant"
+    },
+    "markAsDuplicate": "Marcar com a duplicat",
+    "issueReason": "Possible duplicat de l'associat núm. {{number}}",
+    "flagged": "Este associat està marcat com a possible duplicat.",
+    "review": "Revisar duplicats",
+    "matchedBy": "Coincidixen en:",
+    "keepThis": "Conservar este registre",
+    "merge": "Fusionar en el núm. {{number}}",
+    "mergeWarning": "L'associat {{remove}} es fusionarà en {{keep}}: els pagaments, la família, les atencions i els contactes passen a {{keep}}, es completen els camps buits i {{remove}} s'elimina. No es pot desfer.",
+    "confirmMerge": "Fusionar",
+    "dismiss": "No és la mateixa família",
+    "mergeRestricted": "Per a fusionar cal accés restringit. Pots marcar parelles com a famílies distintes.",
+    "none": "No hi ha possibles duplicats."
+  },
+  "gdpr": {
+    "cardTitle": "Protecció de dades",
+    "consentGiven": "Va acceptar la política de privacitat el {{date}} (versió {{version}}).",
+    "noConsent": "No consta l'acceptació de la política de privacitat.",
+    "export": "Exportar dades personals",
+    "exportHint": "Dret d'accés i portabilitat: un fitxer JSON amb totes les dades guardades d'esta persona.",
+    "exportRestricted": "Per a exportar dades personals cal accés restringit.",
+    "erase": "Suprimir dades personals",
+    "eraseMemberWarning": "Dret de supressió: s'esborren el nom, les dades de contacte, les dades confidencials, la família, els contactes i els correus, també del registre d'auditoria. Els pagaments es conserven de manera anònima per obligació comptable. No es pot desfer.",
+    "eraseContactWarning": "Dret de supressió: s'esborren el contacte i el seu missatge, també del registre d'auditoria. Les atencions vinculades es conserven de manera anònima per a estadístiques. No es pot desfer.",
+    "typeNumber": "Escriu {{number}} per a confirmar",
+    "confirmErase": "Suprimir definitivament",
+    "erased": "S'han suprimit les dades personals.",
+    "alreadyErased": "Les dades personals d'este associat s'han suprimit (RGPD).",
+    "contactLinkedToMember": "Este contacte es va convertir en associat: suprimix les dades de l'associat.",
+    "requestsTitle": "Sol·licituds de protecció de dades",
+    "requestsIntro": "Registre de les sol·licituds d'exercici de drets. Cal respondre-les en el termini d'un mes.",
+    "newRequest": "Nova sol·licitud",
+    "kind": "Dret",
+    "subject": "Interessat",
+    "subjectHint": "Com es va identificar la persona (p. ex. nom i telèfon). Se substituïx pel número d'associat en completar-la.",
+    "receivedOn": "Rebuda el",
+    "dueOn": "Respondre abans del",
+    "status": "Estat",
+    "channel": "Canal",
+    "notes": "Notes",
+    "daysLeft_one": "Queda {{count}} dia",
+    "daysLeft_other": "Queden {{count}} dies",
+    "overdueBy_one": "{{count}} dia de retard",
+    "overdueBy_other": "{{count}} dies de retard",
+    "markCompleted": "Atesa",
+    "markRejected": "Denegada",
+    "noRequests": "No hi ha sol·licituds."
+  },
+  "privacySettings": {
+    "title": "Privacitat i protecció de dades",
+    "noticeTitle": "Política de privacitat",
+    "noticeHint": "Text públic que es mostra en /privacy i s'enllaça des del peu. Text pla; deixa una línia en blanc entre paràgrafs.",
+    "viewPublic": "Vore la pàgina pública",
+    "version": "Versió",
+    "versionHint": "Canvia-la quan canvie el text: els associats que accepten a partir d'aleshores queden registrats amb la nova versió.",
+    "notPublished": "L'associació encara no ha publicat la seua política de privacitat.",
+    "retentionTitle": "Conservació",
+    "contactMonths": "Contactes que no es van associar: suprimir als (mesos)",
+    "memberYears": "Associats donats de baixa: anonimitzar als (anys)",
+    "memberYearsHint": "Els pagaments es conserven de manera anònima. Buit: mai.",
+    "emptyDisables": "Buit: mai.",
+    "signUpTitle": "Registre d'usuaris",
+    "allowedDomains": "Dominis de correu permesos",
+    "allowedDomainsHint": "Separats per comes. Si s'indiquen, només les adreces d'estos dominis poden crear un compte. Buit: qualsevol (un administrador l'ha d'aprovar igualment).",
+    "feesTitle": "Recordatoris de quota",
+    "reminderDays": "Dies abans del venciment per a considerar-la «venç prompte»",
+    "reminderDaysHint": "Els associats amb la quota que venç dins d'este termini apareixen com a «Venç prompte».",
+    "candidatesTitle": "Fora del termini de conservació",
+    "candidatesIntro": "Registres que, segons la política de conservació, ja no s'han de guardar. En aplicar-la se suprimixen els contactes i s'anonimitzen els associats.",
+    "noCandidates": "No hi ha res fora del termini de conservació.",
+    "type": "Tipus",
+    "since": "Des de",
+    "memberLeft": "Antic associat",
+    "contactNotConverted": "Contacte",
+    "apply_one": "Aplicar la política a {{count}} registre",
+    "apply_other": "Aplicar la política a {{count}} registres",
+    "applyWarning_one": "Se suprimirà o anonimitzarà {{count}} registre. No es pot desfer.",
+    "applyWarning_other": "Se suprimiran o anonimitzaran {{count}} registres. No es pot desfer.",
+    "confirmApply": "Aplicar ara",
+    "applied": "Fet: {{contacts}} contactes suprimits i {{members}} associats anonimitzats."
+  },
+  "audit": {
+    "title": "Registre d'auditoria",
+    "intro": "Cada canvi en les dades: qui, quan i què. Les dades personals suprimides pel RGPD també s'eliminen d'este registre.",
+    "table": "Taula",
+    "allTables": "Totes les taules",
+    "action": "Acció",
+    "allActions": "Totes les accions",
+    "actions": {
+      "INSERT": "Alta",
+      "UPDATE": "Canvi",
+      "DELETE": "Esborrat"
+    },
+    "user": "Usuari",
+    "allUsers": "Tots els usuaris",
+    "system": "Sistema",
+    "from": "Des de",
+    "to": "Fins a",
+    "recordId": "ID del registre",
+    "filterRecord": "Vore l'historial d'este registre",
+    "when": "Quan",
+    "changes": "Camps",
+    "details": "Detall",
+    "hide": "Amagar",
+    "redacted": "Dades personals suprimides (RGPD)",
+    "empty": "No hi ha entrades."
   }
 }

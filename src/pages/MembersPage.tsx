@@ -1,9 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Alert, Badge, ButtonLink, Input, PageHeader, Select, Table, Td, Toolbar } from '@/components/ui'
 import { useRegions, useSpecialZones } from '@/lib/catalogs'
+import { useDuplicateCandidates } from '@/lib/duplicates'
 import { searchTerm, useFormatters } from '@/lib/format'
 import { Pagination, usePagination } from '@/lib/pagination'
 import { supabase } from '@/lib/supabase'
@@ -23,6 +24,9 @@ export function MembersPage() {
   const [zoneId, setZoneId] = useState(params.get('zone') ?? '')
   const pager = usePagination()
   const term = useDebounced(searchTerm(search))
+  const location = useLocation()
+  const erased = (location.state as { erased?: boolean } | null)?.erased
+  const duplicates = useDuplicateCandidates()
 
   const members = useQuery({
     queryKey: ['members', term, status, regionId, zoneId, pager.page, pager.pageSize],
@@ -56,7 +60,19 @@ export function MembersPage() {
 
   return (
     <section className="flex flex-col gap-3">
-      <PageHeader title={t('members.title')} actions={<ButtonLink to="/members/new">+ {t('members.new')}</ButtonLink>} />
+      <PageHeader
+        title={t('members.title')}
+        actions={
+          <>
+            <ButtonLink variant="secondary" to="/members/duplicates">
+              {t('duplicates.title')}
+              {duplicates.data ? ` (${duplicates.data.length})` : ''}
+            </ButtonLink>
+            <ButtonLink to="/members/new">+ {t('members.new')}</ButtonLink>
+          </>
+        }
+      />
+      {erased && <Alert tone="success">{t('gdpr.erased')}</Alert>}
       <Toolbar>
         <Input
           type="search"

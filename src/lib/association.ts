@@ -20,6 +20,12 @@ export interface AssociationSettings {
   primary_color: string | null
   primary_foreground_color: string | null
   accent_color: string | null
+  fee_reminder_days: number
+  privacy_policy: Record<string, string>
+  privacy_policy_version: string
+  retention_contact_months: number | null
+  retention_member_years: number | null
+  allowed_email_domains: string[]
 }
 
 export const logoUrlFor = (path: string | null | undefined) =>
