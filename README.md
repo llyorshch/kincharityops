@@ -158,6 +158,8 @@ the fee renewal reminders.
   The recommended provider is [Resend](https://resend.com) (free tier of 3,000 e-mails/month; see the
   data location note below): verify the sending domain in Resend, create an API key and use
   `SMTP_HOST=smtp.resend.com SMTP_PORT=465 SMTP_SECURE=true SMTP_USER=resend SMTP_PASSWORD=<API key>`.
+  For data kept in the EU, use [Scaleway Transactional Email](https://www.scaleway.com/en/transactional-email-tem/)
+  instead (see the data location note below).
   Without SMTP configuration the function reports an error and nothing is sent.
 
 Every attempt is recorded in `email_log` with its subject; the body is stored only for captured e-mails.
@@ -185,6 +187,27 @@ customer data (message content, delivery logs, account records) in the United St
 region, and transfers rely on the Standard Contractual Clauses in its DPA and the EU-U.S. Data Privacy
 Framework (see [Resend GDPR](https://resend.com/security/gdpr)). Take this into account in the
 association's record of processing activities, or choose an EU-hosted SMTP provider instead.
+
+**European alternative: Scaleway Transactional Email.** Scaleway (France) runs the service only in its
+Paris region and states that e-mail content, metadata, logs and backups are stored and processed in
+France, with no copies outside the EU (see
+[TEM data privacy](https://www.scaleway.com/en/docs/transactional-email/reference-content/data-privacy/)).
+It offers an SMTP relay with TLS on port 465, so both the app's e-mails and the Auth e-mails work by
+changing configuration only:
+
+1. In the Scaleway console, add and verify the sending domain (SPF, DKIM and MX records) and create an
+   API key; the console shows the SMTP host and the user name to use.
+2. App e-mails (`send-member-email`):
+   ```bash
+   supabase secrets set SMTP_HOST=<Scaleway SMTP host> SMTP_PORT=465 SMTP_SECURE=true \
+     SMTP_USER=<user name from the console> SMTP_PASSWORD=<API secret key> SMTP_FROM=no-reply@your-domain
+   ```
+3. Auth e-mails: run `scripts/configure-auth-smtp.sh` with `AUTH_SMTP_HOST`, `AUTH_SMTP_USER` and
+   `AUTH_SMTP_PASSWORD` set to the same values.
+
+Check the current free allowance and prices on Scaleway's pricing page before choosing.
+[Brevo](https://www.brevo.com/products/transactional-email/) (France, data hosted in France and
+Germany) is another EU-hosted option with an SMTP relay on port 465.
 
 ## Association details
 
